@@ -11,8 +11,12 @@ export async function open(env = {}) {
     root: fileURLToPath(new URL('..', import.meta.url)),
     configFile: false,
     cacheDir,
+    // Only what a test asks for: the publish build has the site's own settings in its environment.
     define: Object.fromEntries(
-      Object.entries(env).map(([k, v]) => [`import.meta.env.${k}`, JSON.stringify(v)])
+      Object.entries({ VITE_AI_ENDPOINT: '', VITE_AI_MODE: '', ...env }).map(([k, v]) => [
+        `import.meta.env.${k}`,
+        JSON.stringify(v),
+      ])
     ),
     optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, hmr: false, ws: false },

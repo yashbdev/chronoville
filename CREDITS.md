@@ -39,7 +39,7 @@ the 3D city use it too. The `CHRONOVILLE` wordmark is not a font: it is drawn as
 
 Not included in the site: Qwen3 4B Instruct (Apache 2.0), run through Ollama if the visitor installs it.
 
-Built with Llama: the optional hosted answers, not switched on yet, use Meta's Llama 3.3 70B on
+Built with Llama: the optional hosted answers use Meta's Llama 3.3 70B on
 Cloudflare Workers AI, under the [Llama 3.3 Community License](https://www.llama.com/llama3_3/license/)
 and its [use policy](https://www.llama.com/llama3_3/use-policy/).
 

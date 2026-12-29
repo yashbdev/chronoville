@@ -1,5 +1,5 @@
 /**
- * An optional, hosted answerer for a published CHRONOVILLE. NOT DEPLOYED: see worker/README.md.
+ * An optional, hosted answerer for a published CHRONOVILLE: see worker/README.md.
  *
  * It speaks the same small language as the proxy to Ollama (`/status`, `/chat`), so the page works
  * alike with either. The page chooses the words. The model, the length of an answer and the number

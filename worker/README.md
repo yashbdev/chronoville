@@ -1,6 +1,6 @@
 # Optional: answers from a hosted model
 
-**Not deployed, and not needed.** Without it, a published Chronoville runs completely on its written
+**Not needed for the site to work.** Without it, a published Chronoville runs completely on its written
 rules. This Worker is a prepared option for letting a hosted language model answer visitors, on
 Cloudflare Workers AI.
 
@@ -67,4 +67,5 @@ dashboard's neuron count with this table.
 
 **To switch it off at once:** set `ENABLED` to `off`, or delete the Worker. The page notices and uses its rules.
 
-The tests in `tests/worker.test.mjs` run it with a pretended model and storage. It has never run on Cloudflare.
+The tests in `tests/worker.test.mjs` run it with a pretended model and storage. On Cloudflare, `ENABLED` is set at deployment:
+`npx wrangler deploy --var ENABLED:on` switches it on. The file keeps it `off`, so a plain `npx wrangler deploy` switches it off.
