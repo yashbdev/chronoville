@@ -68,7 +68,8 @@ Screen Recording*
 # Personal tool settings
 .claude/
 
-# Private documents, kept on this computer only
+# Private documents and working files, kept on this computer only
+/LOGO/
 /PROGRESS.md
 /INTERVIEW_DEMO.md
 /PORTFOLIO_CASE_STUDY.md

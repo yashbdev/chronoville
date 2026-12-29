@@ -11,11 +11,12 @@
   "vars": {
     // Off until you decide otherwise.
     "ENABLED": "off",
-    // The published site's origin, without a path: https://<user>.github.io
-    "ALLOWED_ORIGIN": "",
-    "MODEL": "@cf/meta/llama-3.1-8b-instruct",
-    "DAILY_TOTAL": "120",
-    "DAILY_EACH": "15",
+    // The published site's origin, without a path.
+    "ALLOWED_ORIGIN": "https://yashbdev.github.io",
+    // The limits below are worked out for this model: see README.md before changing it.
+    "MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "DAILY_TOTAL": "80",
+    "DAILY_EACH": "10",
     "PER_MINUTE": "4",
   },
 }

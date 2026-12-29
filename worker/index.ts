@@ -23,7 +23,8 @@ export type Env = {
   PER_MINUTE: string;
 };
 
-const MAX_BODY = 16_000;
+/** Bytes. The page's largest questions are about half this; a token is never less than one byte. */
+const MAX_BODY = 8_000;
 const MAX_MESSAGES = 10;
 const MAX_TEXT = 6_000;
 const MAX_FORMAT = 4_000;
@@ -115,7 +116,7 @@ async function chat(request: Request, env: Env): Promise<[number, object]> {
   if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY)
     return [413, { error: 'too long' }];
   const text = await request.text();
-  if (text.length > MAX_BODY) return [413, { error: 'too long' }];
+  if (new TextEncoder().encode(text).length > MAX_BODY) return [413, { error: 'too long' }];
   const question = readQuestion(text);
   if (!question) return [400, { error: 'bad request' }];
 

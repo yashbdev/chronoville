@@ -152,7 +152,7 @@ export function ChatDialog({
               {ai.mode === 'rules'
                 ? 'Answers here are put together from this resident’s own records by written rules, not by a language model.'
                 : ai.mode === 'public' &&
-                  'What you write is sent to a hosted language model to be answered, so leave out anything private.'}
+                  'What you write is sent to a language model hosted on Cloudflare, with the last few lines of this chat and this resident’s record, so leave out anything private. Built with Llama.'}
             </p>
           )}
           {chats.map((c, i) => (

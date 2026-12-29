@@ -24,7 +24,7 @@ const Title = ({ children }: { children: ReactNode }) => (
 const WHO_DECIDES = {
   local: 'Residents use local AI when available, otherwise rules. Everything stays on this device.',
   public:
-    'Daily life follows written rules. Messages you write to a resident go to a hosted language model; everything else stays on this device.',
+    'Daily life follows written rules. When you chat, put a job offer to a resident or ask for plainer wording, what that needs, including what you typed, goes to a language model hosted on Cloudflare. Your saved cities stay on this device.',
   rules:
     'This public version runs on written rules, without a language model. Everything stays on this device.',
 }[MODE];

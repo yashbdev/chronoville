@@ -122,7 +122,8 @@ Needs WebGL 2 for the 3D city. Without it the city is shown as a painting and th
 
 No analytics, no cookies, no accounts. Cities and settings are kept in this browser (IndexedDB and local storage). With
 Ollama, messages stay on your computer. A published site sends nothing anywhere, unless its owner has set up
-the optional [hosted model](worker/README.md); then messages to residents go there, and the page says so.
+the optional [hosted model](worker/README.md) (Built with Llama). Then chats, job offers and requests for plainer
+wording go to Cloudflare, with the parts of the simulated city they need, and the page says so.
 
 ## More
 

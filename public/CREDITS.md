@@ -70,6 +70,13 @@ the project owner's own design, made with the help of ChatGPT; the icons are dra
 covered by the licences on this page, and third-party rights in the painting and lettering have not been
 verified.
 
+## Language model
+
+Built with Llama. A published site that has the hosted answers switched on uses Meta's Llama 3.3 on
+Cloudflare Workers AI, under the
+[Llama 3.3 Community License](https://www.llama.com/llama3_3/license/). The model itself is not part of
+these files.
+
 ## Typeface
 
 Manrope (`public/fonts/manrope-latin-var.woff2`, the Latin letters), Copyright 2018 The Manrope Project Authors,
