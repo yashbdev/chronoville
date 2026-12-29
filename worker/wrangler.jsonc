@@ -1,0 +1,21 @@
+{
+  // Optional and not deployed. Read worker/README.md first.
+  "name": "chronoville-ai",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "Quota" }] },
+  "exports": { "Quota": { "type": "durable-object", "storage": "sqlite" } },
+  // Nothing about visitors or their messages is logged.
+  "observability": { "enabled": false },
+  "vars": {
+    // Off until you decide otherwise.
+    "ENABLED": "off",
+    // The published site's origin, without a path: https://<user>.github.io
+    "ALLOWED_ORIGIN": "",
+    "MODEL": "@cf/meta/llama-3.1-8b-instruct",
+    "DAILY_TOTAL": "120",
+    "DAILY_EACH": "15",
+    "PER_MINUTE": "4",
+  },
+}

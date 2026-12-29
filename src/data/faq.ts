@@ -1,0 +1,48 @@
+import { MODE } from '../dashboard/ai/mode';
+
+/** What this very page can do: a published one has no language model on the visitor's computer. */
+const HOW = {
+  local:
+    'A language model running on your own computer, through Ollama, suggests what residents do and say, and the city’s rules decide what is possible. Without it, everything still works by the rules alone.',
+  public:
+    'Their daily choices follow the city’s written rules. When you write to a resident, a hosted language model answers for them, and the rules decide what is possible. When its free answers are used up, everything still works by the rules alone.',
+  rules:
+    'In this public version they follow the city’s written rules, which weigh their needs, money, friendships and memories. When the project runs on your own computer, a language model can suggest what residents do and say instead, and the rules decide what is possible.',
+}[MODE];
+const PRIVACY =
+  MODE === 'public'
+    ? 'No. There is no sign-in, and your city stays in this browser. Only messages you write to a resident are sent out, to the hosted language model that answers them.'
+    : 'No. There is no sign-in and nothing is sent to a server.';
+
+export const FAQ: ReadonlyArray<readonly [string, string]> = [
+  [
+    'What is Chronoville?',
+    'An interactive life simulation of a fictional floating city. This page introduces ten of its residents with sample data; Enter World opens the living city, where they work, talk, remember and make plans.',
+  ],
+  [
+    'How do AI residents make decisions?',
+    `${HOW} The examples on this page are written in advance.`,
+  ],
+  [
+    'Can I control individual citizens?',
+    'No. You can follow and talk to each resident and change the conditions of their world, but you cannot direct a person.',
+  ],
+  [
+    'How does time travel work?',
+    'In the simulation, drag the timeline to any moment that has happened, look around, and create a branch to carry on from there. The slider on this page shows thirty sample days.',
+  ],
+  [
+    'Can I create multiple timelines?',
+    'Yes. Every branch is a timeline of its own, the original stays as it was, and any two can be compared side by side.',
+  ],
+  [
+    'Are the simulated outcomes real predictions?',
+    'No. All people, figures and events are fictional and say nothing about real cities or lives.',
+  ],
+  [
+    'Can I save my simulation?',
+    'Yes. The city is saved in this browser, by itself and whenever you press Save. Clearing browser data removes it. Changes made on this page are not saved.',
+  ],
+  ['Is Chronoville free to explore?', 'Yes, this demo is free and uses no paid services.'],
+  ['Does Chronoville require an account?', PRIVACY],
+];

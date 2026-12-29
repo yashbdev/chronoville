@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+/* The untouched Figma export is reference material, not app source. */
+@source not '../../Figma code';
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('/fonts/manrope-latin-var.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-cv-midnight: #050b29;
+  --color-cv-space: #080f35;
+  --color-cv-electric: #3269ed;
+  --color-cv-sky: #648cff;
+  --color-cv-cyan: #00e5ff;
+  --color-cv-violet: #8650f7;
+  --color-cv-lavender: #b49aff;
+  --color-cv-sunset: #ff96d5;
+  --color-cv-silver: #b8bcc8;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--color-cv-midnight);
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: hidden;
+    background: var(--color-cv-midnight);
+    color: #fff;
+    font-family: var(--font-sans);
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Project brand tokens (see README). */
+@theme {
+  --color-midnight-navy: #050b29;
+  --color-electric-blue: #3269ed;
+  --color-electric-cyan: #00e5ff;
+  --color-violet: #8650f7;
+  --color-brand-white: #ffffff;
+  --color-light-gray: #d1d5db;
+}

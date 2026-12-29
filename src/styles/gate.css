@@ -1,0 +1,190 @@
+/*
+ * The sky shown while passing from the homepage into the simulation. Only opacity and transform
+ * move, which the browser animates by itself however busy the page is.
+ */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #0a1240;
+  animation: gate-in 0.14s ease-out;
+}
+/* The same colours stand under it while the dashboard is fetched, so it never fades in over black. */
+.gate,
+.gate-sky {
+  background: linear-gradient(#5b9df2, #b9b4f5 48%, #f7dcf0 78%, #ffd2dc);
+}
+.gate-sky {
+  position: fixed;
+  inset: 0;
+}
+.gate[data-state='clearing'] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease-out;
+}
+@keyframes gate-in {
+  from {
+    opacity: 0;
+  }
+}
+.gate__cloud {
+  position: absolute;
+  width: 90vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0.55) 45%, transparent);
+}
+.gate__cloud:nth-child(1) {
+  left: -30vmax;
+  bottom: -22vmax;
+}
+.gate__cloud:nth-child(2) {
+  right: -32vmax;
+  bottom: -26vmax;
+}
+.gate__cloud:nth-child(3) {
+  top: -30vmax;
+  right: 5vmax;
+}
+.gate__sign {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 30px;
+  transition: opacity 0.18s ease-out;
+}
+/* Makes way at once for the welcome choices, which take the same place. */
+.gate[data-state='quiet'] .gate__sign {
+  opacity: 0;
+  transition-duration: 0.08s;
+}
+.gate p {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.gate__mark {
+  --size: clamp(104px, 11vw, 136px);
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+}
+.gate__mark .cv-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The mark itself goes round its own middle, evenly, from the first moment to the last. */
+.gate__logo {
+  position: absolute;
+  inset: 0;
+  animation: gate-turn 2.4s linear infinite;
+  will-change: rotate;
+}
+/* Its shadow stays below it while it turns. */
+.gate__mark::before {
+  content: '';
+  position: absolute;
+  inset: -14% -16% -30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(40 30 120 / 0.24),
+    rgb(40 30 120 / 0.15) 55%,
+    transparent
+  );
+}
+/* A thin arc of light, cyan into violet, that follows quietly round the mark. */
+.gate__arc {
+  position: absolute;
+  inset: calc(var(--size) * -0.155);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 34%,
+    rgb(0 229 255 / 0.55) 56%,
+    #00d5f5 70%,
+    #5b7dff 85%,
+    #8650f7
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3.5px),
+    #000 calc(100% - 3px) calc(100% - 0.5px),
+    transparent
+  );
+  opacity: 0.6;
+  animation: gate-turn 3.6s linear infinite;
+}
+/* Its leading end is round. */
+.gate__arc::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #8650f7;
+}
+@keyframes gate-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+/*
+ * The logo's own eyes, at the same places, drawn as elements the browser can move by itself. Its
+ * everyday movements rest meanwhile: here the robot blinks once.
+ */
+.gate__mark .cv-logo * {
+  animation: none;
+}
+.gate__mark .cv-logo__eyes {
+  visibility: hidden;
+}
+.gate__eye {
+  position: absolute;
+  left: 46.4%;
+  top: 50.7%;
+  width: 3.5%;
+  height: 4.1%;
+  margin: -2.05% 0 0 -1.75%;
+  border-radius: 50%;
+  background: #7df2ff;
+}
+.gate[data-state='busy'][data-still='false'] .gate__eye {
+  animation: gate-blink 0.26s 0.3s ease-in-out;
+}
+.gate__eye + .gate__eye {
+  left: 53.6%;
+}
+@keyframes gate-blink {
+  45%,
+  55% {
+    scale: 1 0.08;
+  }
+}
+/* Out of sight behind the welcome choices, so at rest. */
+.gate[data-state='quiet'] :is(.gate__logo, .gate__arc) {
+  animation-play-state: paused;
+}
+
+/* For anyone who prefers less movement, or has paused the page: the same sign, at rest. */
+.gate[data-still='true'],
+.gate[data-still='true'] * {
+  animation: none;
+  transition: none;
+}
+.gate[data-still='true'] .gate__arc {
+  background: conic-gradient(from -60deg, #00d5f5, #5b7dff 30%, #8650f7 62%, #5b7dff 80%, #00d5f5);
+}
+.gate[data-still='true'] .gate__arc::after {
+  content: none;
+}

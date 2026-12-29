@@ -1,0 +1,303 @@
+/* Styles for the /#/city-preview prototype only. */
+.c3d {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#8a93ee, #ffc1da);
+  color: #fff;
+  font-family: var(--font-sans, Manrope, sans-serif);
+  transition: background 1.4s;
+}
+.c3d--night {
+  background: linear-gradient(#040924, #1d1a5c);
+}
+.c3d-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.c3d-stage:active {
+  cursor: grabbing;
+}
+.c3d-stage:focus-visible {
+  outline: 3px solid #00e5ff;
+  outline-offset: -3px;
+}
+.c3d-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #050b29;
+}
+.c3d-top {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 8;
+}
+.c3d-top > * {
+  pointer-events: auto;
+}
+.c3d-top h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgb(5 11 41 / 0.82);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.c3d-logo {
+  width: 26px;
+  height: 26px;
+}
+.c3d-top em {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #8650f7;
+  font-size: 11px;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.c3d-button,
+.c3d-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgb(5 11 41 / 0.82);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.c3d-button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+.c3d-icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+.c3d-button svg,
+.c3d-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.c3d-button:hover,
+.c3d-icon:hover {
+  background: #00e5ff;
+  color: #050b29;
+}
+.c3d :is(button, a):focus-visible {
+  outline: 3px solid #00e5ff;
+  outline-offset: 2px;
+}
+.c3d-controls {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  z-index: 6;
+}
+.c3d-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(10px);
+}
+.c3d-hint {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgb(5 11 41 / 0.6);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.c3d-info,
+.c3d-directory {
+  position: absolute;
+  top: 80px;
+  z-index: 7;
+  max-height: calc(100% - 190px);
+  overflow: auto;
+  border-radius: 24px;
+  background: rgb(8 15 53 / 0.94);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+}
+.c3d-info {
+  right: 16px;
+  width: min(330px, calc(100% - 32px));
+  padding: 22px;
+}
+.c3d-info__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  background: rgb(255 255 255 / 0.12);
+}
+.c3d-info__kind {
+  color: #00e5ff;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.c3d-info h2 {
+  margin: 2px 40px 14px 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.c3d-info dt {
+  margin-top: 12px;
+  color: #b49aff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.c3d-info dd {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.c3d-fine {
+  margin-top: 16px;
+  font-size: 12px;
+  opacity: 0.65;
+}
+.c3d-directory {
+  z-index: 9;
+  left: 16px;
+  width: min(260px, calc(100% - 32px));
+  padding: 18px;
+}
+.c3d-directory h2 {
+  margin: 8px 0;
+  color: #00e5ff;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.c3d-directory ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.c3d-directory button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.c3d-directory button[aria-pressed='true'] {
+  background: #00e5ff;
+  color: #050b29;
+}
+.c3d-tag {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #050b29;
+  font:
+    800 13px Manrope,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.c3d-fallback {
+  position: absolute;
+  inset: 0;
+}
+.c3d-fallback img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c3d-fallback p {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  translate: -50% 0;
+  width: min(520px, calc(100% - 32px));
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: rgb(5 11 41 / 0.9);
+  font-size: 14px;
+  text-align: center;
+}
+.c3d-fallback ~ .c3d-directory {
+  max-height: calc(100% - 210px);
+}
+
+@media (max-width: 640px) {
+  .c3d-top span,
+  .c3d-hint {
+    display: none;
+  }
+  .c3d-top h1 {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .c3d-top em {
+    display: none;
+  }
+  .c3d-button {
+    width: 44px;
+    padding: 0;
+  }
+  .c3d-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .c3d-toolbar {
+    gap: 3px;
+    padding: 4px;
+  }
+  /* Details become a bottom sheet above the toolbar. */
+  .c3d-info {
+    top: auto;
+    bottom: 82px;
+    right: 8px;
+    width: calc(100% - 16px);
+    max-height: 42%;
+  }
+  .c3d-directory {
+    top: 70px;
+    left: 8px;
+    width: calc(100% - 16px);
+    max-height: 55%;
+  }
+}

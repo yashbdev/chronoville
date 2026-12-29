@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+
+# Backups and test tools kept beside the project
+v420/
+
+# Sources that are not ours to publish without checking, and screenshots from development
+Figma code/
+artwork/
+/*.png
+
+# Production build
+dist/
+dist-ssr/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Keys and saves
+*.pem
+*.key
+.wrangler/
+.dev.vars
+chronoville-*.json
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Backups and archives kept anywhere else
+/*backup*/
+*.zip
+*.tar.gz
+*.tgz
+
+# Screenshots and screen recordings
+screenshots/
+Screenshot*
+Screen Recording*
+*.mov
+*.mp4
+
+# Local AI models and their folders (the 3D models under src/assets are part of the app)
+*.gguf
+*.safetensors
+.ollama/
+
+# Personal tool settings
+.claude/
+
+# Private documents, kept on this computer only
+/PROGRESS.md
+/INTERVIEW_DEMO.md
+/PORTFOLIO_CASE_STUDY.md

@@ -1,0 +1,200 @@
+/*
+ * One sizing and state system for every control on the page. Loaded after the
+ * section styles so these rules win without extra specificity.
+ */
+@layer components {
+  :root {
+    --ctl-lg: 50px;
+    --ctl: 44px;
+    --ctl-pad: 22px;
+    --ctl-gap: 8px;
+    --ctl-group: 12px;
+    --ctl-icon: 18px;
+    --ctl-radius-field: 14px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .pill {
+    min-height: var(--ctl-lg);
+    padding: 8px var(--ctl-pad);
+    gap: var(--ctl-gap);
+  }
+  .pill svg,
+  .chip svg {
+    width: var(--ctl-icon);
+    height: var(--ctl-icon);
+    flex: none;
+  }
+  .pill--small {
+    min-height: var(--ctl);
+    padding: 6px 20px;
+  }
+  .pill--big {
+    min-height: 58px;
+    padding: 12px 30px;
+  }
+  .chip {
+    justify-content: center;
+    min-height: var(--ctl);
+    padding: 6px 20px;
+    line-height: 1.25;
+  }
+  .picks,
+  .tabs-row,
+  .actions {
+    gap: var(--ctl-group);
+  }
+  .picks,
+  .chips {
+    row-gap: 10px;
+  }
+  .icon-btn {
+    width: var(--ctl);
+    height: var(--ctl);
+  }
+  .icon-btn--big {
+    width: 58px;
+    height: 58px;
+  }
+  .icon-btn svg {
+    width: var(--ctl-icon);
+    height: var(--ctl-icon);
+  }
+  .motion-toggle,
+  .floatnav .motion-toggle {
+    width: var(--ctl);
+    height: var(--ctl);
+  }
+  .floatnav__links a,
+  .floatnav__drop a:not(.pill),
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ctl);
+  }
+  .footer nav a {
+    justify-content: center;
+    min-width: var(--ctl);
+  }
+  .text-btn {
+    min-height: var(--ctl);
+  }
+  .launch-btn,
+  .enter-btn,
+  .enter-btn__surface {
+    min-height: var(--ctl);
+  }
+  .floatnav__logo {
+    width: var(--ctl);
+    height: var(--ctl);
+  }
+
+  /* ---------- Fields ---------- */
+  select,
+  .entry__form input {
+    height: var(--ctl);
+    border: 1.5px solid rgb(5 11 41 / 0.18);
+    border-radius: var(--ctl-radius-field);
+    background-color: #fff;
+    color: #050b29;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  select {
+    appearance: none;
+    padding: 0 46px 0 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23050b29' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    text-overflow: ellipsis;
+  }
+  .entry__form input {
+    padding: 0 16px;
+  }
+  .entry__form select,
+  .entry__form input {
+    height: var(--ctl-lg);
+  }
+  .range-label,
+  .select-label,
+  .entry__form label {
+    gap: var(--ctl-gap);
+  }
+  input[type='range'] {
+    min-height: var(--ctl);
+  }
+  input[type='radio'] {
+    width: 18px;
+    height: 18px;
+    accent-color: #00c9e6;
+  }
+
+  /* ---------- Compare Futures controls ---------- */
+  .pickers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--ctl-group);
+    width: min(900px, 100%);
+    margin: 0 auto 22px;
+  }
+  .picker {
+    min-width: 0;
+    gap: var(--ctl-gap);
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .picker select {
+    width: 100%;
+    height: var(--ctl-lg);
+    border: 0;
+    box-shadow: inset 5px 0 0 var(--accent);
+    padding-left: 20px;
+  }
+  .picker--A {
+    --accent: #00c9e6;
+  }
+  .picker--B {
+    --accent: #8650f7;
+  }
+  .picker > span {
+    display: flex;
+    align-items: center;
+    gap: var(--ctl-gap);
+  }
+  .picker > span::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .pickers {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 420px;
+    }
+  }
+
+  /* ---------- Focus: a two-tone ring that reads on light and dark ---------- */
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible,
+  [role='slider']:focus-visible {
+    outline: 2px solid #00e5ff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgb(50 105 237 / 0.45);
+  }
+
+  /* ---------- Reading size and rhythm ---------- */
+  .fine,
+  .roster small {
+    font-size: 13px;
+  }
+  .how__journey li {
+    min-height: 40vh;
+  }
+  .how__stage {
+    top: 16vh;
+  }
+}

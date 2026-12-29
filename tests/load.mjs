@@ -1,0 +1,29 @@
+/** Loads the app's own TypeScript for the tests, with a Vite cache apart from the dev server's. */
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+
+export async function open(env = {}) {
+  const cacheDir = mkdtempSync(path.join(tmpdir(), 'chronoville-tests-'));
+  const server = await createServer({
+    root: fileURLToPath(new URL('..', import.meta.url)),
+    configFile: false,
+    cacheDir,
+    define: Object.fromEntries(
+      Object.entries(env).map(([k, v]) => [`import.meta.env.${k}`, JSON.stringify(v)])
+    ),
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false, ws: false },
+    appType: 'custom',
+    logLevel: 'error',
+  });
+  return {
+    load: (file) => server.ssrLoadModule(`/src/${file}`),
+    close: async () => {
+      await server.close();
+      rmSync(cacheDir, { recursive: true, force: true });
+    },
+  };
+}
