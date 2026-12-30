@@ -10,6 +10,22 @@ import { lineOf } from './speech';
 
 /** Height of a speech bubble and the gap above it, in pixels. */
 const BUBBLE = 40;
+/** Room for rounding: a bubble lifted exactly one height can measure a hair less than that away. */
+const SLACK = 0.01;
+
+type Bubble = { x: number; y: number; half: number; text: string };
+
+/** The height a bubble goes at, above those in its way; null where the same words already show. */
+export function stack(shown: Bubble[], x: number, y: number, half: number, text: string) {
+  const clash = () =>
+    shown.find((o) => Math.abs(o.x - x) < o.half + half && Math.abs(o.y - y) < BUBBLE - SLACK);
+  // Every step lifts it, past a bubble it cannot meet again, so this ends.
+  for (let other = clash(); other; other = clash()) {
+    if (other.text === text) return null;
+    y = other.y - BUBBLE;
+  }
+  return y;
+}
 
 export function createLabels(layer: HTMLElement, onTalk: (id: string) => void) {
   const make = (className: string) => {
@@ -68,7 +84,7 @@ export function createLabels(layer: HTMLElement, onTalk: (id: string) => void) {
         pin(tag);
       }
       // A crowd saying the same thing needs one bubble; different words are stacked.
-      const shown: Array<{ x: number; y: number; half: number; text: string }> = [];
+      const shown: Bubble[] = [];
       for (const [id, el] of bubbles) {
         const { say, talk } = agentOf(sim.state, id) ?? {};
         const line = lineOf(sim, talk);
@@ -86,15 +102,10 @@ export function createLabels(layer: HTMLElement, onTalk: (id: string) => void) {
         const spot = locate(el);
         if (el.hidden) continue;
         const half = line ? Math.min(105, text.length * 3.6 + 16) : text.length * 3.9 + 16;
-        const clash = () =>
-          shown.find(
-            (o) => Math.abs(o.x - spot.x) < o.half + half && Math.abs(o.y - spot.y) < BUBBLE
-          );
-        for (let other = clash(); other && !el.hidden; other = clash()) {
-          if (other.text === text) el.hidden = true;
-          else spot.y = other.y - BUBBLE;
-        }
-        if (el.hidden) continue;
+        const y = stack(shown, spot.x, spot.y, half, text);
+        el.hidden = y === null;
+        if (y === null) continue;
+        spot.y = y;
         shown.push({ ...spot, half, text });
         move(el, spot.x, spot.y);
       }
