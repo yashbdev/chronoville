@@ -82,3 +82,27 @@ version, but a version older than a save's rules may not open it, so go back onl
 - Link previews need the full address, so they work only on a build made with `VITE_SITE_URL`, as the workflow does.
 - Saves belong to one address. Moving to a domain later means visitors start with an empty list.
 - A hosted language model is prepared but optional: [worker/README.md](worker/README.md).
+
+## Visit statistics
+
+The published site uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/about/). The snippet
+is added by [server/analytics.ts](server/analytics.ts) to built pages only, and asks for Cloudflare's beacon only at
+`yashbdev.github.io/chronoville/`. A fork has to put its own address and token there.
+
+**Reported:** page views, visits, page load time, and Core Web Vitals (LCP, INP, CLS), by country, host, path,
+referrer, device type, browser and operating system.
+([Metrics](https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/),
+[filters](https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/).)
+
+**Not reported:**
+
+- The simulation as a page of its own. `#` routes are not supported and the part after `#` is not sent, so the home
+  page and the simulation are one path. `"spa": false` keeps moves within the page from counting again.
+- Custom events: nothing about chats, commands or buttons pressed.
+
+**Sent by a visitor's browser:** the address without its query or `#` part, the referring address likewise, timings,
+browser and operating system, and for the speed measures the tag, id and class names of the slow element. Cloudflare
+sees the visitor's internet address, as any server does.
+
+**Limits** ([FAQ](https://developers.cloudflare.com/web-analytics/faq/)): the previous six months can be read; data is
+kept unsampled for 7 days; ad blockers stop the beacon, so counts are lower than real visits.

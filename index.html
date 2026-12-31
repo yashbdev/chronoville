@@ -94,7 +94,13 @@
         addEventListener(
           'error',
           function (e) {
-            if (e.target && e.target.tagName === 'SCRIPT') fail();
+            // Not the visit counter: the city does not depend on it, and ad blockers stop it.
+            if (
+              e.target &&
+              e.target.tagName === 'SCRIPT' &&
+              !e.target.hasAttribute('data-cf-beacon')
+            )
+              fail();
           },
           true
         );

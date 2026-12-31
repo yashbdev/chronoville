@@ -2,6 +2,13 @@
 
 The most important changes for people who use CHRONOVILLE.
 
+## 1.1.1 (31 December 2026)
+
+### Changed
+
+- The published site counts visits and page speed with Cloudflare Web Analytics, without cookies. Nothing you type
+  or save is included, and the site works the same if a blocker stops it.
+
 ## 1.1.0 (31 December 2026)
 
 ### Added

@@ -66,7 +66,7 @@ past as it was and begins its own life from where it had got to.
 - World Controls for salaries, prices, tax and passing scenarios; buildings of your own; a daily newspaper
 - Up to 26 timelines: rewind, snapshots, named branches, an interactive tree, comparison down to the payslip,
   explanations with their sources, and JSON export
-- Saves in this browser. No account, no tracking, no server
+- Saves in this browser. No account, no cookies, no server of its own
 
 ## Run it
 
@@ -181,7 +181,9 @@ Needs WebGL 2 for the 3D city. Without it the city is shown as a painting and th
 
 ## Privacy
 
-No analytics, no cookies, no accounts. Cities and settings are kept in this browser (IndexedDB and local storage). With
+No cookies and no accounts. The published site counts visits and page speed with
+[Cloudflare Web Analytics](DEPLOYMENT.md#visit-statistics); what you type, what residents remember and your saved
+cities are never part of that. A development server or a preview on your computer is not counted. Cities and settings are kept in this browser (IndexedDB and local storage). With
 Ollama, messages stay on your computer. The microphone is not used while voice calling is off. A published site sends nothing anywhere, unless its owner has set up
 the optional [hosted model](worker/README.md) (Built with Llama). Then chats, requests you send residents with, job offers and requests for plainer
 wording go to Cloudflare, with the parts of the simulated city they need, and the page says so.

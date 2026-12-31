@@ -270,7 +270,13 @@ test('a hosted build says what is sent and names the model; other builds claim n
   const hosted = await answer({ VITE_AI_ENDPOINT: 'https://ai.example.org' }, 'yashbdev.github.io');
   for (const said of [/Cloudflare/, /job offer/, /newspaper/, /explanation/, /internet address/])
     assert.match(hosted, said);
-  assert.match(await answer({}, 'yashbdev.github.io'), /nothing is sent/);
+  // Without a model, the published site still counts visits, and says so instead of “nothing”.
+  const rules = await answer({}, 'yashbdev.github.io');
+  assert.match(rules, /Cloudflare Web Analytics/);
+  assert.doesNotMatch(rules, /nothing is sent|language model/);
+  assert.match(hosted, /Cloudflare Web Analytics/);
+  const here = await answer({}, 'localhost');
+  assert.doesNotMatch(here, /Analytics/);
   const credits = readFileSync(new URL('../public/CREDITS.md', import.meta.url), 'utf8');
   assert.match(credits, /Built with Llama/);
   assert.ok(credits.includes('https://www.llama.com/llama3_3/license/'));

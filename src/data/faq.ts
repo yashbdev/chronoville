@@ -9,10 +9,17 @@ const HOW = {
   rules:
     'In this public version they follow the city’s written rules, which weigh their needs, money, friendships and memories. When the project runs on your own computer, a language model can suggest what residents do and say instead, and the rules decide what is possible.',
 }[MODE];
-const PRIVACY =
+const DATA =
   MODE === 'public'
     ? 'No. There is no sign-in, and your city is saved only in this browser. Something is sent to a language model hosted on Cloudflare only when you ask for it. A chat sends your message, the last few lines of that conversation and that resident’s record. Sending a resident to ask or tell someone something sends those words and the other resident’s record. If it is unclear what a message asks for, the message is sent once with the names of residents and places, to work that out. A job offer, or plainer wording for the newspaper or an explanation, sends the facts from your simulated city that it needs, with any names you gave things. Cloudflare also sees your internet address, which is used to keep the daily limits.'
-    : 'No. There is no sign-in and nothing is sent to a server.';
+    : MODE === 'local'
+      ? 'No. There is no sign-in and nothing is sent to a server.'
+      : 'No. There is no sign-in, and your city is saved only in this browser.';
+
+/** Said wherever the site is published: see server/analytics.ts. */
+const COUNTED =
+  ' The published site counts visits and page speed with Cloudflare Web Analytics, which sets no cookies. What you type, what residents remember and your saved cities are not part of it.';
+const PRIVACY = MODE === 'local' ? DATA : DATA + COUNTED;
 
 export const FAQ: ReadonlyArray<readonly [string, string]> = [
   [

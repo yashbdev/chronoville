@@ -61,6 +61,12 @@ for (const f of files.filter((f) => f.endsWith('.js')))
   ))
     expect(files.includes(name) || files.includes(`assets/${name}`), `${f} asks for ${name}`);
 
+// The visit counter is asked for in one place, and only by the page itself.
+expect(
+  html.split('static.cloudflareinsights.com/beacon.min.js').length === 2,
+  'the analytics snippet is not in index.html exactly once'
+);
+
 // Each model's packed copy unpacks to the model itself.
 for (const f of files.filter((f) => f.endsWith('.glb')))
   expect(

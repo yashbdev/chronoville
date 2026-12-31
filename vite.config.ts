@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { analytics } from './server/analytics.ts';
 import { ollamaProxy } from './server/ollamaProxy.ts';
 import { packModels } from './server/packModels.ts';
 import { speechProxy } from './server/speechProxy.ts';
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => ({
     speechProxy(),
     packModels(),
     site(loadEnv(mode, __dirname, 'VITE_').VITE_SITE_URL),
+    analytics(),
   ],
   resolve: {
     alias: {
