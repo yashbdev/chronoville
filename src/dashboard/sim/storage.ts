@@ -162,6 +162,10 @@ export function worldFromDemo(): World | null {
 export function demoWorld(): World {
   const world = createWorld('Chronoville', undefined, { decision: 'company', day: 5, hour: 9 });
   world.minute = 9 * DAY + 15 * 60 + 12;
+  // As with a saved city: residents begin their own lives from where its history has got to, so
+  // the nine days before it opens are the same every time they are shown.
+  for (const t of world.timelines)
+    t.since = { ...t.since, life: world.minute, phone: world.minute };
   return world;
 }
 

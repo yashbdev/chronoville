@@ -4,6 +4,10 @@
  * events and regular snapshots. Rewinding restores the nearest snapshot and
  * replays from there, so going back never repeats a payment or an event.
  */
+import type { ActionId } from './actions';
+import { orderTask, taskById, type TaskOrder } from './tasks';
+import { known, type Fact, type FactKey } from './facts';
+import type { Told } from '../ai/user';
 import { DECISIONS, type DecisionId } from '../../data/decisions';
 import { allowedActions } from './choices';
 import { free, together, type Talk } from './social';
@@ -12,7 +16,8 @@ import type { PersonId } from '../../data/people';
 import { carryOut, openBooks, refusal, type Deal } from './economy';
 import { jobById, type OfferAnswer } from './jobs';
 import { builtAt } from './growth';
-import { ERAS, type Line, type Since, type Tx } from './money';
+import { ERAS, type Era, type Line, type Since, type Tx } from './money';
+import { callById, liveCall, orderCall, type CallOrder } from './calls';
 import { editionOf, type Wording } from './paper';
 import { SITES } from './places';
 import { TIMELINE_IDS, tidyTitle } from './branches';
@@ -61,6 +66,8 @@ export type Timeline = {
   lines?: Line[];
   /** Talks with residents. They never change the city. */
   chats?: Chat[];
+  /** What the visitor has told residents about themselves. */
+  facts?: Fact[];
   /** Wording for past days' newspapers, by day. The stories themselves come from the log. */
   papers?: Record<number, Wording[]>;
 };
@@ -69,7 +76,12 @@ export type Chat = {
   who: PersonId;
   from: 'you' | 'them';
   text: string;
-  source?: 'ai' | 'rules';
+  /** `record`: taken from what the town has recorded. */
+  source?: Talk['source'] | 'record';
+  /** A request the resident could not make out, awaiting the visitor's answer. */
+  pending?: { to?: PersonId; action?: ActionId; words?: string };
+  /** Said during this telephone call. */
+  call?: string;
 };
 export type World = {
   version: 1;
@@ -90,6 +102,9 @@ export type Explained = {
   words: { ref: string; of: string; text: string }[];
 };
 export type Scenario = { decision: DecisionId; day: number; hour: number } | null;
+
+/** Parts that are about people's lives, not money: a saved past is never lived again with them. */
+const LIVED: ReadonlySet<Era> = new Set(['life', 'phone']);
 
 const freshTimeline = (seed: number): Timeline => ({
   id: 'A',
@@ -161,6 +176,8 @@ function advance(t: Timeline, state: CityState, minute: number) {
       else if (command.decide) choose(state, command.decide, tell);
       else if (command.talk) converse(state, command.talk, tell);
       else if (command.offer) answerOffer(state, command.offer, tell);
+      else if (command.task) orderTask(state, command.task, tell);
+      else if (command.call) orderCall(state, command.call, tell);
       else carryOut(state, command.deal, tell);
       state.applied += 1;
     }
@@ -223,7 +240,7 @@ export function shareHistory(world: World): World {
 export function relive(world: World): World {
   if (world.rules === RULES) return world;
   const timelines = world.timelines.map((old) => {
-    const { id, name, parent, from, commands, chats, papers } = old;
+    const { id, name, parent, from, commands, chats, facts, papers } = old;
     // What an older save already lived keeps its old rounding.
     const payFrom = old.payFrom ?? old.head;
     const t: Timeline = {
@@ -234,9 +251,13 @@ export function relive(world: World): World {
       from,
       commands,
       chats,
+      ...(facts && { facts }),
       papers,
       payFrom,
-      since: Object.fromEntries(ERAS.map((era) => [era, old.since?.[era] ?? old.head])),
+      // Lives begin with the first minute not yet lived: one already lived is never told again.
+      since: Object.fromEntries(
+        ERAS.map((era) => [era, old.since?.[era] ?? old.head + (LIVED.has(era) ? 1 : 0)])
+      ),
       lines: old.lines ?? [{ id, at: 1 }],
     };
     stateAt(t, old.head);
@@ -264,11 +285,27 @@ export class Simulation {
   /** Counts jumps through time, so the scene can cut instead of glide. */
   jumps = 0;
   dirty = false;
+  /** Who the visitor has a chat open with, for the picture only: never saved, never simulated. */
+  chatting: { who: PersonId; typing: boolean } | null = null;
+  /** While replies on a call are read aloud: what is being said, or nothing between lines. */
+  voiced: { who: PersonId; text?: string } | null = null;
+  showVoice(voice: Simulation['voiced']) {
+    this.voiced = voice;
+  }
+  showChat(who: PersonId | null, typing = false) {
+    this.chatting = who && { who, typing };
+  }
+  /** The call to the visitor for which the clock was stopped, until it is answered or not. */
+  heldFor: string | null = null;
+  /** Whether the clock was going when it was stopped, and so should go on again. */
+  private heldGoing = true;
   private listeners = new Set<() => void>();
   private told = 0;
 
   constructor(world: World) {
     this.world = world;
+    // A city saved before residents led their own lives begins to after where it had got to.
+    for (const t of world.timelines) for (const era of LIVED) (t.since ??= {})[era] ??= t.head + 1;
     this.state = stateAt(this.timeline, world.minute);
   }
 
@@ -302,7 +339,19 @@ export class Simulation {
     const whole = Math.floor(this.fraction);
     if (!whole) return;
     this.fraction -= whole;
-    advance(this.timeline, this.state, this.state.minute + whole);
+    // A call to the visitor stops the clock as it starts to ring, however fast time is passing.
+    for (let i = 0; i < whole; i++) {
+      advance(this.timeline, this.state, this.state.minute + 1);
+      const call = liveCall(this.state, 'you');
+      if (call?.to === 'you' && call.minute === this.state.minute && this.atPresent) {
+        this.heldFor = call.id;
+        this.heldGoing = true;
+        this.playing = false;
+        this.fraction = 0;
+        this.told = 0;
+        break;
+      }
+    }
     this.world.minute = this.state.minute;
     this.dirty = true;
     if (now - this.told > 240) {
@@ -315,7 +364,33 @@ export class Simulation {
     this.dirty = false;
   }
 
+  /** Answers, declines, ends or places a telephone call, at this moment. */
+  phone(call: CallOrder): boolean {
+    if (!this.atPresent) return false;
+    const { minute } = this.state;
+    const before = liveCall(this.state, 'you')?.id;
+    this.timeline.commands.splice(this.state.applied, 0, { minute, call });
+    advance(this.timeline, this.state, minute);
+    // Rung there and then, as asked: the clock waits for this one too.
+    const rings = liveCall(this.state, 'you');
+    if (rings?.to === 'you' && rings.answered === undefined && rings.id !== before) {
+      this.heldFor = rings.id;
+      this.heldGoing = this.playing;
+      this.playing = false;
+    }
+    // The clock that a ringing telephone stopped goes on once it is dealt with.
+    const held = this.heldFor ? callById(this.state, this.heldFor) : undefined;
+    if (held && (held.answered ?? held.outcome) !== undefined) {
+      this.heldFor = null;
+      this.playing = this.heldGoing;
+    }
+    this.dirty = true;
+    this.changed();
+    return true;
+  }
+
   setPlaying(playing: boolean) {
+    this.heldFor = null;
     this.playing = playing;
     this.changed();
   }
@@ -327,6 +402,7 @@ export class Simulation {
   /** Jumps to any minute. Later than the present means living through it quickly. */
   seek(minute: number) {
     const target = Math.max(START, Math.round(minute));
+    this.heldFor = null;
     this.state = stateAt(this.timeline, target);
     this.world.minute = target;
     this.fraction = 0;
@@ -370,14 +446,22 @@ export class Simulation {
       fork: { events: state.told, commands: state.applied },
       payFrom: from.payFrom,
       // Everything after this moment is new, so the whole economy can begin here.
+      // Residents’ own lives are not money rules: they begin when they do in the parent, so that a
+      // branch and its parent agree at the moment they part.
       since: Object.fromEntries(
-        ERAS.map((era) => [era, Math.min(from.since?.[era] ?? minute, minute)])
+        ERAS.map((era) => [
+          era,
+          LIVED.has(era)
+            ? (from.since?.[era] ?? minute)
+            : Math.min(from.since?.[era] ?? minute, minute),
+        ])
       ),
       lines: [...(from.lines ?? []), { id, at: (state.txs ?? 0) + 1 }],
       head: minute,
       commands: from.commands.slice(0, state.applied),
       log: from.log.slice(0, state.told),
       chats: (from.chats ?? []).filter((c) => c.minute <= minute),
+      ...(from.facts && { facts: from.facts.filter((f) => f.minute <= minute) }),
       // Days that were over by now are shared, and so are their newspapers.
       papers: Object.fromEntries(
         Object.entries(from.papers ?? {}).filter(([day]) => Number(day) * DAY <= minute)
@@ -578,8 +662,22 @@ export class Simulation {
     if (!this.atPresent) return false;
     const [a, b] = talk.with.map((id) => this.state.agents.find((x) => x.id === id)!);
     const { minute } = this.state;
-    if (a === b || !free(a, minute) || !free(b, minute) || !together(a, b)) return false;
+    const fits = talk.task
+      ? taskById(this.state, talk.task.id)?.ready
+      : a !== b && free(a, minute) && free(b, minute) && together(a, b);
+    if (!fits) return false;
     this.timeline.commands.splice(this.state.applied, 0, { minute, talk });
+    advance(this.timeline, this.state, minute);
+    this.dirty = true;
+    this.changed();
+    return true;
+  }
+
+  /** Records a request made of a resident, or its cancelling. Refused in the past. */
+  order(task: TaskOrder): boolean {
+    if (!this.atPresent) return false;
+    const { minute } = this.state;
+    this.timeline.commands.splice(this.state.applied, 0, { minute, task });
     advance(this.timeline, this.state, minute);
     this.dirty = true;
     this.changed();
@@ -604,8 +702,46 @@ export class Simulation {
   }
   say(chat: Omit<Chat, 'minute'>) {
     const chats = (this.timeline.chats ??= []);
-    chats.push({ ...chat, minute: this.state.minute });
+    const call = liveCall(this.state, 'you');
+    const on = call?.answered !== undefined && [call.from, call.to].includes(chat.who);
+    chats.push({ ...chat, minute: this.state.minute, ...(on && { call: call.id }) });
+    // Someone the visitor has written to may ring them from then on.
+    if (chat.from === 'you' && this.atPresent && !this.state.knows?.includes(chat.who))
+      this.phone({ do: 'knows', who: chat.who });
     if (chats.length > 200) chats.shift();
+    this.dirty = true;
+    this.changed();
+  }
+
+  /** What they have told this resident, as it stands now. */
+  factsFor(who: PersonId) {
+    return known(this.timeline.facts, who, this.state.minute);
+  }
+  learn(who: PersonId, told: ReadonlyArray<Told>) {
+    if (!told.length || !this.atPresent) return;
+    const facts = (this.timeline.facts ??= []);
+    for (const t of told) facts.push({ ...t, minute: this.state.minute, who });
+    if (facts.length > 200) facts.splice(0, facts.length - 200);
+    this.dirty = true;
+    this.changed();
+  }
+  /**
+   * Forgets for good, in every timeline: the facts and the messages that stated them, so that
+   * nothing of them stays in the save.
+   */
+  forget(who: PersonId, key: FactKey | 'all', value?: string) {
+    const hit = (f: Fact) =>
+      f.who === who &&
+      (key === 'all' || (f.key === key && (value === undefined || f.value === value)));
+    for (const t of this.world.timelines) {
+      const gone = (t.facts ?? []).filter(hit);
+      if (!gone.length) continue;
+      t.facts = t.facts!.filter((f) => !hit(f));
+      const said = gone.map((f) => f.value.toLowerCase());
+      t.chats = t.chats?.filter(
+        (c) => c.who !== who || !said.some((v) => c.text.toLowerCase().includes(v))
+      );
+    }
     this.dirty = true;
     this.changed();
   }

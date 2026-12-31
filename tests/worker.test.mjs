@@ -275,3 +275,23 @@ test('a hosted build says what is sent and names the model; other builds claim n
   assert.match(credits, /Built with Llama/);
   assert.ok(credits.includes('https://www.llama.com/llama3_3/license/'));
 });
+
+test('a request a resident is sent with fits the Worker’s limits', async () => {
+  const app = await open();
+  try {
+    const { createState } = await app.load('dashboard/sim/engine.ts');
+    const { taskRequest } = await app.load('dashboard/ai/task.ts');
+    const words = 'क्या तुम मेरे साथ काम करोगी? '.repeat(10).slice(0, 200);
+    const request = taskRequest(createState(7), {
+      id: 'k',
+      who: 'aarav',
+      to: 'meera',
+      action: 'invite',
+      subject: 'lunch',
+      words,
+    });
+    assert.equal((await make().send('/chat', { body: request })).status, 200);
+  } finally {
+    await app.close();
+  }
+});

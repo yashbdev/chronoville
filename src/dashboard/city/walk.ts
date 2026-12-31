@@ -104,8 +104,11 @@ function routeOf(path: ReadonlyArray<number>): Route {
   if (known) return known;
   const from = path.length > 1 ? inside.get(path[0]) : undefined;
   const to = path.length > 1 ? inside.get(path.at(-1)!) : undefined;
-  const out = from ? wayOf(from, 'out') : null;
-  const into = to ? wayOf(to, 'in') : null;
+  // Turned back before reaching the kerb, a walk from a door to a door has no open ground in it,
+  // and is drawn as the few steps it is.
+  const doors = !(from && to && path.length <= 4);
+  const out = from && doors ? wayOf(from, 'out') : null;
+  const into = to && doors ? wayOf(to, 'in') : null;
   // A path to or from the indoors always goes by way of the doorstep and the kerb.
   const open = path.slice(out ? 2 : 0, into ? path.length - 2 : path.length);
   const legs = measure(open.map((n) => [-NODES[n].x, NODES[n].z]));

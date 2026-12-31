@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
-export async function open(env = {}) {
+export async function open(env = {}, { voiceCalling = true } = {}) {
   const cacheDir = mkdtempSync(path.join(tmpdir(), 'chronoville-tests-'));
   const server = await createServer({
     root: fileURLToPath(new URL('..', import.meta.url)),
@@ -23,6 +23,8 @@ export async function open(env = {}) {
     appType: 'custom',
     logLevel: 'error',
   });
+  // The preserved calling code is tested as it will run; the released setting has its own test.
+  (await server.ssrLoadModule('/src/dashboard/features.ts')).features.voiceCalling = voiceCalling;
   return {
     load: (file) => server.ssrLoadModule(`/src/${file}`),
     close: async () => {

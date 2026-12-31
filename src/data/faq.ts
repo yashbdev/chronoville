@@ -11,7 +11,7 @@ const HOW = {
 }[MODE];
 const PRIVACY =
   MODE === 'public'
-    ? 'No. There is no sign-in, and your city is saved only in this browser. Something is sent to a language model hosted on Cloudflare only when you ask for it. A chat sends your message, the last few lines of that conversation and that resident’s record. A job offer, or plainer wording for the newspaper or an explanation, sends the facts from your simulated city that it needs, with any names you gave things. Cloudflare also sees your internet address, which is used to keep the daily limits.'
+    ? 'No. There is no sign-in, and your city is saved only in this browser. Something is sent to a language model hosted on Cloudflare only when you ask for it. A chat sends your message, the last few lines of that conversation and that resident’s record. Sending a resident to ask or tell someone something sends those words and the other resident’s record. If it is unclear what a message asks for, the message is sent once with the names of residents and places, to work that out. A job offer, or plainer wording for the newspaper or an explanation, sends the facts from your simulated city that it needs, with any names you gave things. Cloudflare also sees your internet address, which is used to keep the daily limits.'
     : 'No. There is no sign-in and nothing is sent to a server.';
 
 export const FAQ: ReadonlyArray<readonly [string, string]> = [

@@ -41,7 +41,7 @@ export async function complete(messages: Message[], format: object, cancel?: Abo
   // Asking the hosted model again at once would only use up more of the visitor's share.
   if (res.status === 429 && MODE === 'local') throw new BusyError('busy');
   if (!res.ok) throw new Error(`the model answered ${res.status}`);
-  const data = (await res.json()) as { content?: unknown; ms?: unknown };
+  const data = (await res.json()) as { content?: unknown; ms?: unknown; backup?: unknown };
   if (typeof data.content !== 'string') throw new Error('the answer holds no text');
-  return { content: data.content, ms: Number(data.ms) || 0 };
+  return { content: data.content, ms: Number(data.ms) || 0, backup: data.backup === true };
 }

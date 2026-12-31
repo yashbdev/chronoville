@@ -3,6 +3,9 @@
  * moves forward one minute at a time; the same seed and the same commands
  * always give the same history. No AI, no network, no hidden randomness.
  */
+import { feel, type Couple, type Feeling } from './bonds';
+import { advanceLife, type Plan } from './life';
+import { advanceTasks, answerTask, type Task, type TaskOrder } from './tasks';
 import { DECISIONS, type DecisionId } from '../../data/decisions';
 import {
   RESIDENTS,
@@ -74,6 +77,7 @@ import {
   type Talk,
   type Tie,
 } from './social';
+import { advanceCalls, type Call, type Callback, type CallOrder, type Party } from './calls';
 
 export type { Memory };
 
@@ -98,7 +102,15 @@ export type Agent = {
   kind: BlockKind;
   /** Which block of the day they are on, as `day * 10 + slot`. */
   slot: number;
-  detour: { place: PlaceId; until: number; text: string } | null;
+  detour: { place: PlaceId; until: number; text: string; plan?: string } | null;
+  /** Their telephone is out: a call or a message, ringing until it is answered. */
+  phone?: {
+    task: string;
+    mode: 'phone' | 'text';
+    with: Party;
+    since: number;
+    ringing?: boolean;
+  };
   resting: boolean;
   energy: number;
   happiness: number;
@@ -123,6 +135,10 @@ export type Agent = {
   /** Standing talking to someone until this minute. */
   talk?: { with: PersonId; id: string; from: number; until: number } | null;
   talkedAt?: number;
+  /** The visitor's request they are caught up in, which the routine waits for. */
+  task?: string | null;
+  /** A feeling left by something that happened, which fades. */
+  feeling?: { emotion: Feeling; since: number };
   /** A role taken up through a job offer. */
   job?: {
     id: JobId;
@@ -177,6 +193,13 @@ export type CityState = {
   social: { day: number; count: number; last: number };
   /** Numbers memories apart. */
   seq: number;
+  /** Requests made of residents, oldest first. */
+  tasks?: Task[];
+  /** What residents mean to do, and what came of it. */
+  plans?: Plan[];
+  couples?: Couple[];
+  /** When someone last said no to a request, by what, who and whom. */
+  refused?: Record<string, number>;
   /** Job offers already answered, so each is processed once. */
   offers?: Partial<Record<JobId, OfferRecord>>;
   /** Paydays after this minute carry their remainder; earlier ones stay as they were lived. */
@@ -193,6 +216,12 @@ export type CityState = {
   city?: Treasury;
   scenario?: Trouble;
   built?: Partial<Record<PlaceId, Built>>;
+  /** Calls promised to the visitor. */
+  callbacks?: Callback[];
+  /** Telephone calls, oldest first. */
+  calls?: Call[];
+  /** Residents who have the visitor's number. */
+  knows?: PersonId[];
 };
 
 export type EventKind =
@@ -204,7 +233,7 @@ export type CityEvent = {
   who?: PersonId;
   place?: PlaceId;
   /** Set on a resident's choice or conversation: who made it. */
-  source?: 'ai' | 'rules';
+  source?: 'ai' | 'assisted' | 'rules';
   /** The conversation this reports. */
   talk?: string;
   /** The money that moved, exactly as it did. The log is the city's ledger. */
@@ -220,6 +249,8 @@ type Orders = {
   talk: Talk;
   offer: OfferAnswer;
   deal: Deal;
+  task: TaskOrder;
+  call: CallOrder;
 };
 export type Command = {
   [K in keyof Orders]: { minute: number } & Pick<Orders, K> & {
@@ -251,7 +282,7 @@ const HOMES: Record<PersonId, PlaceId> = {
 export const homeOf = (state: CityState, id: PersonId): PlaceId =>
   flatOf(state, id)?.place ?? HOMES[id];
 
-const SLOTS = [7 * 60, 9 * 60, 12 * 60 + 30, 15 * 60, 18 * 60 + 30, 22 * 60];
+export const SLOTS = [7 * 60, 9 * 60, 12 * 60 + 30, 15 * 60, 18 * 60 + 30, 22 * 60];
 
 /** Place, `in` or `out`, and kind for the first five blocks of each resident's day. */
 type Entry = [PlaceId, 'in' | 'out', BlockKind];
@@ -390,7 +421,7 @@ export function slotAt(seed: number, minute: number, id: PersonId) {
   return day * 10 + slot;
 }
 
-function blockFor(state: CityState, a: Agent, slotKey: number): Block {
+export function blockFor(state: CityState, a: Agent, slotKey: number): Block {
   const slot = (slotKey % 10) as number;
   const home = homeOf(state, a.id);
   const { routine } = personById(a.id);
@@ -509,7 +540,7 @@ export const agentOf = (state: CityState, id: PersonId) => {
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
 /** Can someone go indoors here yet? Development plots only admit people once open. */
-const isOpen = (state: CityState, place: PlaceId) => {
+export const isOpen = (state: CityState, place: PlaceId) => {
   const own = builtAt(state, place);
   if (own) return own.opened;
   const project = (Object.keys(SITES) as DecisionId[]).find((d) => SITES[d] === place);
@@ -517,7 +548,7 @@ const isOpen = (state: CityState, place: PlaceId) => {
 };
 
 /** Somewhere to be outside a place: a seat for meals and free time, otherwise room to stand. */
-function freeSpot(state: CityState, a: Agent, block: Block) {
+export function freeSpot(state: CityState, a: Agent, block: Block) {
   const taken = new Set(state.agents.filter((o) => o !== a && !o.inside).map((o) => o.at));
   const offset = numberOf(a.id);
   const from = (all: number[] = []) =>
@@ -559,7 +590,13 @@ export function setOff(state: CityState, a: Agent, block: Block, tell: Tell) {
 }
 
 /** Pays for something. Part of the price goes to the shopkeeper. */
-function buy(state: CityState, a: Agent, price: number, from: 'cafe' | 'grocery', tell: Tell) {
+export function buy(
+  state: CityState,
+  a: Agent,
+  price: number,
+  from: 'cafe' | 'grocery',
+  tell: Tell
+) {
   const owner = agentOf(state, from === 'cafe' ? 'dev' : 'kabir');
   if (owner === a) return;
   // Once the grocery keeps books of its own, its customers pay the shop, not the shopkeeper.
@@ -709,6 +746,7 @@ export function converse(state: CityState, talk: Talk, tell: Tell) {
   const [first, second] = talk.with;
   const a = agentOf(state, first);
   const b = agentOf(state, second);
+  if (talk.task) return answerTask(state, talk, tell);
   if (first === second || !free(a, state.minute) || !free(b, state.minute) || !together(a, b))
     return;
   const before = stageOf(tieOf(state, first, second));
@@ -762,6 +800,9 @@ export function converse(state: CityState, talk: Talk, tell: Tell) {
     source: talk.source,
     talk: talk.id,
   });
+  if (lives(state) && talk.tone !== 'neutral')
+    for (const p of [a, b])
+      feel(state, p, talk.tone === 'positive' ? 'happy' : tie.conflict >= 20 ? 'angry' : 'sad');
   const after = stageOf(tie);
   if (after !== before) {
     const now =
@@ -1026,6 +1067,9 @@ export const livingCost = (state: CityState, id: PersonId) =>
       housingPerDay(state, id)
   );
 
+/** Whether residents have begun leading their own lives at this moment of the timeline. */
+export const lives = (state: CityState) => state.minute >= (state.since?.life ?? Infinity);
+
 /** Moves the city on by one minute. */
 export function step(state: CityState, tell: Tell) {
   state.minute += 1;
@@ -1041,6 +1085,9 @@ export function step(state: CityState, tell: Tell) {
   runEconomy(state, tell);
   advanceProjects(state, tell);
   runGrowth(state, tell, (a, slot) => kindAt(a, slot) === 'work');
+  advanceTasks(state, tell);
+  if (lives(state)) advanceLife(state, tell);
+  advanceCalls(state, tell);
 
   const raining = weatherAt(state.seed, state.minute) === 'rain';
   state.agents.forEach((a) => {
@@ -1051,7 +1098,7 @@ export function step(state: CityState, tell: Tell) {
     } else if (a.path) {
       a.walked += WALK_SPEED;
       if (walkAlong(a.path, a.walked).done) arrive(state, a, tell, true);
-    } else {
+    } else if (!a.task) {
       const slot = slotAt(state.seed, state.minute, a.id);
       if (a.detour) {
         if (state.minute >= a.detour.until) {

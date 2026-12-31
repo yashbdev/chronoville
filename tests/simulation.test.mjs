@@ -124,7 +124,7 @@ test('without a model, residents answer from their own records', () => {
   assert.match(say('What is your dream?'), /My goal is to build a successful startup/);
   assert.match(say('Who are your friends?'), /closest to [A-Z]/);
   assert.match(say('What do you remember?'), /from Day \d+/);
-  assert.match(say('Purple bicycle?'), /You can ask me about/);
+  assert.match(say('Purple bicycle?'), /Ask me about my work/);
   const kinds = new Set(['work', 'money', 'plans', 'feel', 'friends', ''].map((q) => say(q)));
   assert.equal(kinds.size, 6);
 });

@@ -2,6 +2,21 @@
 
 The most important changes for people who use CHRONOVILLE.
 
+## 1.1.0 (31 December 2026)
+
+### Added
+
+- Residents lead their own days: they make and keep plans, form friendships and romances, and show how they feel.
+- Ask a resident in English, Hindi or Hinglish to go somewhere, meet, ask or tell someone something, now or later.
+- Residents remember what you tell them, on this device. The memory button shows it, and lets you correct or erase it.
+- Smartphones: residents ring and message each other, the Phone panel keeps the record, and each contact has a
+  **Message** button.
+
+### Changed
+
+- Voice calls between you and a resident show **Coming Soon**. A resident who would ring you writes instead.
+- Cities saved earlier keep their past as it was.
+
 ## 1.0.0 (prepared 29 December 2026, not published)
 
 ### Added

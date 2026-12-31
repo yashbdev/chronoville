@@ -1,5 +1,6 @@
 /** The welcome choices, settings and confirmation, as glass over the living city. */
 import { ArrowLeft, ArrowRight, House, Play, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { features, VOICE_SOON } from '../features';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Dialog from '../../components/common/Dialog';
 import ChronovilleLogo from '../../components/Logo/ChronovilleLogo';
@@ -24,7 +25,7 @@ const Title = ({ children }: { children: ReactNode }) => (
 const WHO_DECIDES = {
   local: 'Residents use local AI when available, otherwise rules. Everything stays on this device.',
   public:
-    'Daily life follows written rules. When you chat, put a job offer to a resident or ask for plainer wording, what that needs, including what you typed, goes to a language model hosted on Cloudflare. Your saved cities stay on this device.',
+    'Daily life follows written rules. When you chat, send a resident to someone, put a job offer to a resident or ask for plainer wording, what that needs, including what you typed, goes to a language model hosted on Cloudflare. Your saved cities stay on this device.',
   rules:
     'This public version runs on written rules, without a language model. Everything stays on this device.',
 }[MODE];
@@ -359,6 +360,19 @@ export function SettingsDialog({
               ]}
               onChange={(v) => set({ autosave: v === 'on' })}
             />
+            {features.voiceCalling ? (
+              <Choice
+                label="Incoming calls"
+                value={settings.calls ? 'on' : 'off'}
+                options={[
+                  ['on', 'Ring me'],
+                  ['off', 'Missed calls only'],
+                ]}
+                onChange={(v) => set({ calls: v === 'on' })}
+              />
+            ) : (
+              <p className="cs-quiet">{VOICE_SOON}</p>
+            )}
             <h3>Saved simulations</h3>
             <ul className="cs-saves">
               {saves.map((s) => (

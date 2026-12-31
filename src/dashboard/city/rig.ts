@@ -4,6 +4,8 @@ import * as THREE from 'three';
 type Controls = { target: THREE.Vector3; update: () => void };
 type Orbit = { radius: number; phi: number; theta: number };
 
+/** Writes where somebody is now into the vector given. */
+type Follow = (out: THREE.Vector3) => THREE.Vector3;
 /** The opening view: low over the front of the square, the café on the left and the metro on the right. */
 const HOME = { x: -3, y: 3.4, z: 7, radius: 64, phi: 1.322, theta: -0.15 };
 /** The height the camera looks at when it is on a resident. */
@@ -13,6 +15,9 @@ export const MAX_DISTANCE = 190;
 
 /** The direction from which someone is seen with the fountain behind the camera. */
 export const inward = (at: THREE.Vector3) => Math.atan2(-at.x, -at.z);
+
+/** How far to one side of straight ahead someone is seen from, so that an arm and ear show. */
+const FRONT = 0.45;
 
 /** Turns and tilts to try when something is in the way, smallest change first. */
 const TURNS = [0, 0.4, -0.4, 0.8, -0.8, 1.25, -1.25, 1.8, -1.8, 2.5, -2.5, Math.PI];
@@ -30,7 +35,7 @@ export function createRig(
   const mark = new THREE.Vector3();
   const person = new THREE.Vector3();
   /** The resident who must stay visible, if one is selected. */
-  let watched: ((out: THREE.Vector3) => THREE.Vector3) | null = null;
+  let watched: Follow | null = null;
   let hidden = 0;
   let escape: { phi: number; theta: number; radius: number } | null = null;
   const offset = new THREE.Vector3();
@@ -42,6 +47,15 @@ export function createRig(
   let tracking = false;
   /** Seconds since the visitor last turned the view themselves. */
   let idle = 10;
+  /** While someone is being talked to: the way they face. */
+  let front: (() => number) | null = null;
+  /** The view to go back to afterwards, unless something else was chosen meanwhile. */
+  let before: {
+    orbit: Orbit;
+    target: THREE.Vector3;
+    watched: Follow | null;
+    tracking: boolean;
+  } | null = null;
 
   const orbit = (): Orbit => {
     spherical.setFromVector3(offset.copy(camera.position).sub(controls.target));
@@ -94,6 +108,7 @@ export function createRig(
   const home = (length = 1.5) => {
     subject = (out) => out.set(HOME.x, HOME.y, HOME.z);
     tracking = false;
+    before = null;
     glide({ radius: homeRadius(), phi: HOME.phi, theta: HOME.theta }, length);
   };
 
@@ -112,12 +127,38 @@ export function createRig(
       subject = at;
       escape = null;
       idle = 10;
+      before = null;
       let want = { radius, phi, theta: theta ?? orbit().theta };
       if (watched) {
         watched(person);
         want = clearView(person, at(goal), want) ?? want;
       }
       glide(want, 1.4);
+    },
+    /** Comes close to someone being talked to, in front of them, and stays with them. */
+    meet(at: (out: THREE.Vector3) => THREE.Vector3, facing: () => number, radius: number) {
+      before ??= { orbit: orbit(), target: controls.target.clone(), watched, tracking };
+      watched = at;
+      hidden = 0;
+      escape = null;
+      idle = 10;
+      front = facing;
+      tracking = true;
+      subject = (out) => at(out).setY(EYE_LEVEL);
+      const want = { radius, phi: 1.36, theta: facing() + FRONT };
+      glide(clearView(at(person), subject(goal), want) ?? want, 1.2);
+    },
+    /** The talk is over: back to the view it began from. */
+    part() {
+      front = null;
+      if (!before) return;
+      const { target, orbit: to, watched: was, tracking: followed } = before;
+      before = null;
+      watched = was;
+      escape = null;
+      tracking = followed && !!was;
+      subject = tracking ? (out) => was!(out).setY(EYE_LEVEL) : (out) => out.copy(target);
+      glide(to, 1.2);
     },
     /** Names who must not be hidden behind buildings or trees. */
     watch(at: ((out: THREE.Vector3) => THREE.Vector3) | null) {
@@ -132,6 +173,7 @@ export function createRig(
     /** Keeps the current subject in the middle of the view as it moves. */
     track(on: boolean) {
       tracking = on;
+      if (on) before = null;
       // The move that centred them may be long over, or cut short by the visitor's own hand.
       const at = watched;
       if (on && at) subject = (out) => at(out).setY(EYE_LEVEL);
@@ -169,8 +211,10 @@ export function createRig(
         const o = orbit();
         // Beyond the ring road, drift to the square's side so buildings never block the view.
         subject(goal);
-        if (idle > 3 && !escape && Math.hypot(goal.x, goal.z) > 17) {
-          const turn = inward(goal) - o.theta;
+        // Someone being talked to is followed round to their face; anyone else far out is
+        // looked at from the square's side.
+        if (idle > 3 && !escape && (front || Math.hypot(goal.x, goal.z) > 17)) {
+          const turn = (front ? front() + FRONT : inward(goal)) - o.theta;
           const step = Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-delta * 1.1));
           if (!watched || sees(goal, goal, { ...o, theta: o.theta + step })) o.theta += step;
         }

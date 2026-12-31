@@ -3,6 +3,8 @@ export type Settings = {
   quality: 'auto' | 'high' | 'balanced' | 'low';
   motion: 'full' | 'reduced';
   autosave: boolean;
+  /** Whether residents may ring the visitor. */
+  calls: boolean;
   /** local: ask the model there is, on this computer or hosted. rules: ask none. */
   ai: 'local' | 'rules';
 };
@@ -10,6 +12,7 @@ const ALLOWED: { [K in keyof Settings]: ReadonlyArray<Settings[K]> } = {
   quality: ['auto', 'high', 'balanced', 'low'],
   motion: ['full', 'reduced'],
   autosave: [true, false],
+  calls: [true, false],
   ai: ['local', 'rules'],
 };
 const KEY = 'chronoville:dashboard-settings';
@@ -19,6 +22,7 @@ export function loadSettings(): Settings {
     quality: 'auto',
     motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full',
     autosave: true,
+    calls: true,
     ai: 'local',
   };
   try {

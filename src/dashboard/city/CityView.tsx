@@ -12,7 +12,7 @@ import {
   type RefObject,
 } from 'react';
 import * as THREE from 'three';
-import { PEOPLE } from '../../data/people';
+import { PEOPLE, type PersonId } from '../../data/people';
 import { PLACES, placeById, polar } from './map';
 import type { Simulation } from '../sim/simulation';
 import { loadAssets } from './assets';
@@ -117,9 +117,18 @@ function openView(width: number, height: number) {
   if (narrow) for (const s of ['.cs-profile', '.cs-feed']) top = Math.max(top, box(s)?.bottom ?? 0);
   const bottom = box('.cs-time')?.top ?? height;
   const panel = sideways || !narrow ? box('.cs-right') : null;
+  // A chat or call covers one side, or on a phone the lower part.
+  const dock = box('.cs-dock');
+  const beside = dock && dock.width < width * 0.75;
+  const left = beside && !sideways ? (box('.cs-panel')?.right ?? 0) : 0;
+  const floor = dock && !beside ? Math.min(bottom, dock.top) : bottom;
   return {
-    x: sideways && panel ? (width - panel.left) / 2 : 0,
-    y: Math.max(-height * 0.3, Math.min(height * 0.3, height / 2 - (top + bottom) / 2)),
+    x: beside
+      ? width / 2 - (left + dock.left) / 2
+      : sideways && panel
+        ? (width - panel.left) / 2
+        : 0,
+    y: Math.max(-height * 0.3, Math.min(height * 0.3, height / 2 - (top + floor) / 2)),
   };
 }
 
@@ -251,6 +260,8 @@ function City({
   }, [picked, camera, built]);
   const size = useThree((s) => s.size);
   const view = useRef({ x: 0, y: 0 });
+  /** Whom the camera has come close to for a chat or call. */
+  const met = useRef<PersonId | null>(null);
   const goal = useRef({ x: 0, y: 0 });
   // Leaving the canvas, or choosing nothing, undoes the framing.
   useEffect(() => () => camera.clearViewOffset(), [size, camera]);
@@ -270,9 +281,24 @@ function City({
     // This frame is the first one worth seeing; it is on the screen by the next.
     if (!shown.current) requestAnimationFrame(onReady);
     shown.current = true;
+    const { city: town, rig } = parts.current;
+    const talkingTo = sim.chatting?.who ?? null;
+    if (!talkingTo && met.current) {
+      met.current = null;
+      rig.part();
+      if (picked?.kind === 'resident') rig.watch((out) => town.where(picked.id, out));
+    } else if (talkingTo && talkingTo !== met.current && town.outdoors(talkingTo)) {
+      // Someone indoors cannot be shown; the camera goes to them when they come out.
+      met.current = talkingTo;
+      rig.meet(
+        (out) => town.where(talkingTo, out),
+        () => town.facing(talkingTo),
+        camera.aspect < 0.8 ? 12 : 9
+      );
+    }
     // Measured a few times a second: reading the page every frame would be wasteful.
     if (time.current.frames % 12 === 0)
-      goal.current = picked ? openView(size.width, size.height) : { x: 0, y: 0 };
+      goal.current = picked || talkingTo ? openView(size.width, size.height) : { x: 0, y: 0 };
     frameSubject(camera, view.current, goal.current, delta, size.width, size.height);
     frame(parts.current, time.current, sim, picked, !reduced, delta, camera, size, gl);
     const { city } = parts.current;

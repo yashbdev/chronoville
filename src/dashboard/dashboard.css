@@ -2344,6 +2344,31 @@ dialog.cs-modal::backdrop {
   align-self: flex-start;
   background: rgb(134 80 247 / 0.13);
 }
+.cs-talk .cs-task {
+  border: 1px solid rgb(127 127 127 / 0.28);
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+}
+.cs-talk .cs-task p {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cs-task em {
+  font-style: normal;
+  font-size: 0.75em;
+  font-weight: 700;
+  border-radius: 99px;
+  padding: 1px 8px;
+  background: rgb(127 127 127 / 0.2);
+}
 .cs-chat form {
   display: flex;
   gap: 0.4rem;
@@ -3847,4 +3872,422 @@ dialog.cs-modal::backdrop {
 }
 .cs-wide header time {
   white-space: nowrap;
+}
+.cs-fact {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+.cs-fact label {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  font-size: 0.72rem;
+}
+.cs-fact input {
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: rgb(127 127 127 / 0.12);
+  border: 1px solid rgb(127 127 127 / 0.35);
+  border-radius: 10px;
+  padding: 0.3rem 0.55rem;
+}
+.cs-talk[hidden] {
+  display: none;
+}
+
+/* -------------------------------- Telephone ------------------------------- */
+.cs-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 24px;
+  color: #fff;
+  font-weight: 750;
+  cursor: pointer;
+}
+.cs-call--yes {
+  background: linear-gradient(#17924a, #0b6330);
+}
+.cs-call--no {
+  background: linear-gradient(#d23a4b, #9c1c33);
+}
+.cs-ringing::backdrop {
+  background: rgb(10 14 40 / 0.28);
+}
+.cs-incoming {
+  --pane-a: 0.72;
+  --pane-b: 0.6;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(320px, 88vw);
+  padding: 26px 24px 22px;
+  border-radius: 36px;
+  text-align: center;
+}
+.cs-incoming .cs-hero {
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.cs-incoming .cs-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.cs-incoming > div {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+.cs-oncall {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cs-oncall span {
+  overflow: hidden;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cs-oncall svg,
+.cs-calls b svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.cs-chip {
+  min-height: 34px;
+}
+.cs-calls {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-calls li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cs-calls li > p {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.cs-calls b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cs-calls li > p span {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cs-calls time {
+  color: var(--ink-soft);
+  font-size: 0.82em;
+}
+.cs-calls li[data-outcome='missed'] b {
+  color: #a3162c;
+}
+/* With a Call button beside the others, a narrow header gives way rather than widening the card. */
+.cs-chat,
+.cs-chat header h2 {
+  min-width: 0;
+}
+.cs-chat header h2 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 420px) {
+  .cs-chat header .cs-ai span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ------------------------- Chat and call, at the side ---------------------- */
+/* Not a modal: the town goes on beside it, with the person in view. */
+dialog.cs-dock {
+  position: fixed;
+  inset: 84px 16px 96px auto;
+  z-index: 30;
+  width: min(380px, 40vw);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--ink);
+  pointer-events: auto;
+}
+.cs-dock > .cs-chat {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  overflow-y: auto;
+  padding: 18px;
+}
+.cs-dock .cs-talk {
+  min-height: 0;
+}
+/* The profile and feed stand where the conversation now is. */
+.cs:has(.cs-dock) .cs-right {
+  visibility: hidden;
+}
+/* A call coming in waits at the side as well. */
+dialog.cs-ringing {
+  place-items: center end;
+  padding-right: 24px;
+}
+/* A compact sheet at the foot of a phone, with the person above it. */
+@media (max-width: 800px) {
+  dialog.cs-dock {
+    inset: auto 8px 8px;
+    width: auto;
+    height: min(48dvh, 430px);
+  }
+  .cs-dock > .cs-chat {
+    gap: 8px;
+    padding: 14px;
+  }
+  .cs:has(.cs-dock) .cs-panel {
+    display: none;
+  }
+  dialog.cs-ringing {
+    place-items: end center;
+    padding: 16px;
+  }
+}
+@media (max-height: 560px) and (min-width: 560px) {
+  dialog.cs-dock {
+    inset: 8px 8px 8px auto;
+    width: 46vw;
+    height: auto;
+  }
+  .cs-dock > .cs-chat {
+    gap: 8px;
+    padding: 12px;
+  }
+}
+
+/* Voice on a call. Text is always there beside it. */
+.cs-voice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.cs-voice select {
+  font: inherit;
+  font-size: 0.82rem;
+  color: inherit;
+  background: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(120 140 160 / 0.5);
+  border-radius: 99px;
+  min-height: 34px;
+  padding: 0 8px;
+}
+.cs[data-night='true'] .cs-voice select {
+  background: rgb(255 255 255 / 0.08);
+}
+.cs-voice p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.78rem;
+}
+.cs-voice .cs-voice__device {
+  max-width: 100%;
+  min-width: 0;
+}
+.cs-voice__meter {
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+  align-items: center;
+}
+.cs-voice__meter[hidden] {
+  display: none;
+}
+.cs-voice .cs-voice__state {
+  flex: none;
+  font-weight: 700;
+}
+.cs-voice__wave {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  color: #2f7a68;
+}
+.cs[data-night='true'] .cs-voice__wave {
+  color: #8fd8c2;
+}
+.cs-voice .cs-voice__live {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.86rem;
+  font-style: italic;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.cs-voice .cs-voice__note {
+  font-weight: 600;
+}
+
+/* Where height is short the controls are icons, so that the conversation keeps its room. */
+@media (max-width: 800px), (max-height: 560px) {
+  .cs-dock:has(.cs-voice) > .cs-chat {
+    gap: 5px;
+    padding: 10px 12px;
+  }
+  .cs-dock .cs-voice {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .cs-dock .cs-voice span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cs-dock .cs-voice .cs-voice__meter p {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+  .cs-dock .cs-voice select {
+    max-width: 30%;
+    min-width: 0;
+  }
+  .cs-dock .cs-voice__wave {
+    height: 18px;
+  }
+  .cs-dock .cs-voice p {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+  .cs-dock .cs-oncall {
+    margin: 0;
+  }
+  .cs-dock:has(.cs-voice) .cs-talk {
+    min-height: 76px;
+  }
+  .cs-dock .cs-call {
+    min-height: 36px;
+    flex: none;
+  }
+  .cs-dock:has(.cs-voice) header .cs-hero,
+  .cs-dock:has(.cs-voice) header img {
+    max-height: 34px;
+  }
+}
+/* The smallest upright screens give the conversation a little more, to keep End Call in view. */
+@media (max-width: 800px) and (max-height: 700px) and (orientation: portrait) {
+  .cs-dock .cs-voice .cs-btn,
+  .cs-dock .cs-voice select {
+    min-height: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 800px) and (min-height: 561px) {
+  dialog.cs-dock:has(.cs-voice) {
+    height: min(52dvh, 450px);
+  }
+}
+@media (max-width: 800px) and (min-height: 561px) and (max-height: 700px) {
+  dialog.cs-dock:has(.cs-voice) {
+    height: 58dvh;
+  }
+}
+@media (max-height: 560px) and (min-width: 560px) {
+  /* A phone on its side: the words about the microphone share the row with its buttons. */
+  .cs-dock .cs-voice p {
+    flex: 1 1 110px;
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
+  .cs-dock .cs-voice .cs-voice__meter p {
+    flex: none;
+  }
+  .cs-dock:has(.cs-voice) > .cs-chat {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+  .cs-dock:has(.cs-voice) .cs-talk {
+    min-height: 70px;
+  }
+}
+
+/* ------------------------------- Coming soon ------------------------------- */
+.cs .cs-soon {
+  position: relative;
+  cursor: default;
+}
+.cs .cs-soon > svg {
+  opacity: 0.55;
+}
+.cs .cs-soon.cs-icon:hover {
+  background: var(--well);
+}
+.cs .cs-soon:active {
+  scale: 1;
+}
+.cs-soon em {
+  padding: 2px 7px;
+  border: 1px solid rgb(255 255 255 / 0.65);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffe9ad, #f4b740);
+  box-shadow: 0 2px 8px rgb(122 78 0 / 0.28);
+  color: #3d2800;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cs-soon.cs-icon em {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  padding: 1px 5px;
+  font-size: 8px;
+}
+.cs-soon-note {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 14px;
+  background: rgb(10 18 64 / 0.94);
+  box-shadow: 0 6px 18px rgb(10 18 64 / 0.28);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
 }

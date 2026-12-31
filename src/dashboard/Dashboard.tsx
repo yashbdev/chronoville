@@ -1,5 +1,14 @@
 /** The simulation at `/#/simulation`: a glass interface over the living 3D city. */
-import { Building2, ChartColumn, Earth, History, Minus, Plus, UsersRound } from 'lucide-react';
+import {
+  Building2,
+  ChartColumn,
+  Earth,
+  History,
+  Minus,
+  Phone,
+  Plus,
+  UsersRound,
+} from 'lucide-react';
 import {
   Component,
   Suspense,
@@ -28,6 +37,9 @@ import { dayAndTime, isNight } from './sim/calendar';
 import { SITES } from './sim/places';
 import { builtAt } from './sim/growth';
 import type { CityEvent } from './sim/engine';
+import { Calls, SideChat } from './ui/Calls';
+import { dial } from './ui/dial';
+import { PhonePanel } from './ui/PhonePanel';
 import { loadSettings, storeSettings, type Settings } from './settings';
 import { Simulation, createWorld, describe, type TimelineId, type World } from './sim/simulation';
 import { saveWorld, whyNotSaved } from './sim/storage';
@@ -45,7 +57,6 @@ import { EventFeed, ProfilePanel } from './ui/SidePanels';
 import TimeBar from './ui/TimeBar';
 import TopBar from './ui/TopBar';
 import { AiService } from './ai/service';
-import { ChatDialog } from './ui/AiParts';
 import { ConversationDialog, NetworkDialog, Talking, type Opened } from './ui/Social';
 import type { PersonId } from '../data/people';
 import { usePeople, useSim } from './ui/useSim';
@@ -55,13 +66,14 @@ import './dashboard.css';
 const CityView = lazy(loadCity);
 
 /** World Controls and the newspaper open from Stats. */
-type PanelId = 'agents' | 'build' | 'stats' | 'time' | 'controls' | 'paper';
+type PanelId = 'agents' | 'build' | 'stats' | 'time' | 'controls' | 'paper' | 'phone';
 const TOOLS = [
   ['world', 'World', Earth, 'The whole city'],
   ['agents', 'Agents', UsersRound, 'Residents and places'],
   ['build', 'Build', Building2, 'New buildings and projects'],
   ['stats', 'Stats', ChartColumn, 'City figures, rules and newspaper'],
   ['time', 'Time', History, 'Timelines, snapshots and comparing'],
+  ['phone', 'Phone', Phone, 'Calls and messages'],
 ] as const;
 
 const AUTOSAVE_EVERY = 30_000;
@@ -385,6 +397,11 @@ export default function Dashboard() {
   };
 
   const close = () => setPanel(null);
+  const closeOverlays = useCallback(() => {
+    setChatting(null);
+    setTalking(null);
+    setNetwork(false);
+  }, []);
   /** Shows whom or what an event is about. */
   const locate = (e: CityEvent) => {
     if (e.talk) openTalk(e.talk);
@@ -512,6 +529,7 @@ export default function Dashboard() {
                   }}
                 />
               )}
+              {panel === 'phone' && <PhonePanel sim={sim} onClose={close} onChat={setChatting} />}
               {panel === 'paper' && (
                 <PaperPanel
                   sim={sim}
@@ -622,7 +640,38 @@ export default function Dashboard() {
             />
           )}
           {chatting && lives(chatting) && (
-            <ChatDialog sim={sim} ai={ai} id={chatting} onClose={() => setChatting(null)} />
+            <SideChat
+              key={chatting}
+              sim={sim}
+              ai={ai}
+              id={chatting}
+              onClose={() => setChatting(null)}
+              onCall={() => {
+                setChatting(null);
+                setNotice(dial(sim, chatting));
+              }}
+              onFollow={(who) => {
+                setChatting(null);
+                pick({ kind: 'resident', id: who });
+                setFollowing(true);
+                if (sim.atPresent) sim.setPlaying(true);
+              }}
+            />
+          )}
+          {started && (
+            <Calls
+              key={sim.world.id}
+              sim={sim}
+              ai={ai}
+              allowed={settings.calls}
+              onTake={closeOverlays}
+              onNotice={setNotice}
+              onFollow={(who) => {
+                pick({ kind: 'resident', id: who });
+                setFollowing(true);
+                if (sim.atPresent) sim.setPlaying(true);
+              }}
+            />
           )}
           {view && (
             <Timelines

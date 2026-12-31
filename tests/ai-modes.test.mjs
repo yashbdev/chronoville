@@ -14,6 +14,7 @@ test('the mode follows from where the page is and how it was built', async () =>
   const { chooseMode, safeEndpoint } = await app.load('dashboard/ai/mode.ts');
   const worker = 'https://ai.example.org';
   assert.equal(chooseMode('', '', 'localhost'), 'local');
+  assert.equal(chooseMode('', worker, 'localhost'), 'local', 'never to the cloud by itself');
   assert.equal(chooseMode('', '', 'name.github.io'), 'rules');
   assert.equal(chooseMode('local', '', 'name.github.io'), 'rules', 'never local elsewhere');
   assert.equal(chooseMode('', worker, 'name.github.io'), 'public');

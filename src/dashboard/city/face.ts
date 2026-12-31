@@ -11,8 +11,12 @@ export type Expression = {
   seconds?: number;
   /** 1 pleased, 0 at ease, -1 put out. */
   spirits?: number;
+  /** 0 to 1: brows drawn down and together. */
+  anger?: number;
   /** Time stands still: whatever was being said waits. */
   held?: boolean;
+  /** Looking down at a screen, the eyes running along its lines. */
+  reading?: boolean;
 };
 
 type Beat = { from: number; till: number; open: number };
@@ -112,7 +116,10 @@ export function createFace(body: THREE.Object3D, skeleton: THREE.Skeleton, seed:
   return {
     /** How strongly the voice sounds at this moment, for the nods that go with it. */
     voice: () => open,
-    update(dt: number, { line: said = null, seconds = 3, spirits = 0, held }: Expression) {
+    update(
+      dt: number,
+      { line: said = null, seconds = 3, spirits = 0, anger = 0, held, reading }: Expression
+    ) {
       clock += dt;
       if (said !== line) {
         line = said;
@@ -143,8 +150,10 @@ export function createFace(body: THREE.Object3D, skeleton: THREE.Skeleton, seed:
         gaze.toX = (chance(clock * 3 + seed) - 0.5) * 0.16;
         gaze.toY = (chance(clock * 5 + seed) - 0.5) * 0.08;
       }
-      gaze.x = damp(gaze.x, gaze.toX, 30, dt);
-      gaze.y = damp(gaze.y, gaze.toY, 30, dt);
+      const down = reading ? 0.2 : 0;
+      const scan = reading ? Math.sin(clock * 2.6 + seed) * 0.07 : 0;
+      gaze.x = damp(gaze.x, reading ? scan : gaze.toX, 30, dt);
+      gaze.y = damp(gaze.y, gaze.toY + down, 30, dt);
 
       jaw.set(turn.setFromAxisAngle(X, open * 0.12));
       for (const { side, lid, eye, corner, inner, outer, lip } of sides) {
@@ -163,7 +172,11 @@ export function createFace(body: THREE.Object3D, skeleton: THREE.Skeleton, seed:
         lip?.set(null, shift.set(0, 0.1 * open, 0));
         inner?.set(
           null,
-          shift.set(-side * 0.1 * frown, 0.32 * brows - 0.25 * frown + 0.12 * asks * brows, 0)
+          shift.set(
+            -side * (0.1 * frown + 0.22 * anger),
+            0.32 * brows - 0.25 * frown + 0.12 * asks * brows - 0.45 * anger,
+            0
+          )
         );
         outer?.set(null, shift.set(0, 0.26 * brows - 0.1 * frown, 0));
       }

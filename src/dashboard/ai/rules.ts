@@ -1,4 +1,6 @@
 /** What residents do without the model: seeded by the day, so it can be repeated. */
+import { inflect } from '../../data/profiles';
+import { langOf } from './command';
 import { numberOf, personById, type PersonId } from '../../data/people';
 import { dayOf, noise } from '../sim/calendar';
 import {
@@ -10,14 +12,7 @@ import {
   type ChoiceId,
 } from '../sim/choices';
 import { mindFor } from '../sim/context';
-import {
-  agentOf,
-  occupationOf,
-  statusOf,
-  type Agent,
-  type Answer,
-  type CityState,
-} from '../sim/engine';
+import { agentOf, occupationOf, type Agent, type Answer, type CityState } from '../sim/engine';
 import { recall } from '../sim/memory';
 import { stageOf, tieOf } from '../sim/social';
 
@@ -123,7 +118,7 @@ const ASKED: ReadonlyArray<readonly [RegExp, (state: CityState, a: Agent) => str
     (_, a) => `My goal is to ${lower(personById(a.id).goal)}`,
   ],
   [
-    /\b(feel\w*|mood|happy|sad|tired|how are (you|things)|energy|ok(ay)?)\b/i,
+    /\b(feel\w*|mood|happy|sad|tired|how are (you|things)|energy|(you|tum) ok(ay)?)\b/i,
     (_, a) =>
       a.energy < 30
         ? 'Tired, to be honest. I could do with some rest.'
@@ -139,12 +134,41 @@ const ASKED: ReadonlyArray<readonly [RegExp, (state: CityState, a: Agent) => str
  * An answer without a model: the record that fits the question, said plainly. It never invents
  * anything, and says so when it does not follow.
  */
-export function ruleReply(state: CityState, id: PersonId, question = '') {
+/** What the resident's own record says to a question, or null if it does not cover it. */
+export function recorded(state: CityState, id: PersonId, question: string) {
   const a = agentOf(state, id);
-  const r = personById(id);
   for (const [about, answer] of ASKED) {
     const said = about.test(question) && answer(state, a);
     if (said) return said;
   }
-  return `I'm ${r.name}. Right now: ${lower(statusOf(state, a))}. My goal is still to ${lower(r.goal)} You can ask me about work, money, friends, plans or what I remember.`;
+  return null;
+}
+
+export function ruleReply(state: CityState, id: PersonId, question = '') {
+  const said = recorded(state, id, question);
+  if (said) return said;
+  const lang = langOf(question);
+  if (lang === 'hi')
+    return /पसंद|प्यार/.test(question)
+      ? inflect(
+          'हम अभी सिर्फ़ इस चैट में मिले हैं, तो जल्दी कुछ बड़ा नहीं कहू{ँगा|ँगी}। पर तुमसे बात करना अच्छा लग रहा है।',
+          id
+        )
+      : 'इस पर क्या कहूँ, समझ नहीं आया। मेरे काम, दोस्तों या योजनाओं के बारे में पूछो।';
+  const hi = lang !== 'en';
+  // How they feel about the visitor: an honest answer, with nothing made up.
+  if (
+    /\b(like me|love me|miss me|my friend)\b|\bmujhe\b.*\b(pasand|pyar|pyaar|chahte|chahti|like)\b|मुझे.*(पसंद|प्यार)/i.test(
+      question
+    )
+  )
+    return hi
+      ? inflect(
+          'Hum abhi sirf is chat mein mile hain, toh itni jaldi kuch bada nahi {kahoonga|kahoongi}. Par tumse baat karna accha lag raha hai.',
+          id
+        )
+      : 'We only know each other from this chat, so I will not claim too much. But I am glad you are talking with me.';
+  return hi
+    ? 'Is par kya kahoon, samajh nahi aaya. Mere kaam, doston ya plans ke baare mein poochho.'
+    : 'I am not sure what to say to that. Ask me about my work, my friends or my plans.';
 }

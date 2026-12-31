@@ -18,10 +18,10 @@ function parse(content: string): Record<string, unknown> | null {
 export function tidy(value: unknown, max: number) {
   if (typeof value !== 'string') return '';
   const text = value
-    .replace(/[^\x20-\x7E\u00C0-\u00FF₹’‘“”–—…]+/g, ' ')
+    .replace(/[^\x20-\x7E\u00C0-\u00FF\p{Script=Devanagari}₹’‘“”–—…]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (text.length <= max && /[.!?…"”]$/.test(text)) return text;
+  if (text.length <= max && /[.!?…"”।]$/.test(text)) return text;
   const head = text.slice(0, max);
   const sentence = head.match(/^.*[.!?](?=\s|$)/)?.[0];
   if (sentence) return sentence;

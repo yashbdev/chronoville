@@ -16,12 +16,46 @@ people, cities or economies.
 | A resident's choice once a day                    | Language model picks from what the rules allow | Written rules pick                  |
 | Conversations between residents                   | Language model writes the words                | Prepared lines                      |
 | Your chat with a resident                         | Language model answers in character            | Answers from the resident's records |
+| Answering a request you sent a resident with      | Language model, within a fixed set of answers  | Written rules                       |
 | Answers to job offers                             | Language model                                 | Written rules                       |
 | Rewording the newspaper or an explanation         | Language model, on request                     | Not offered                         |
 | Money, prices, taxes, time, movement, friendships | **Always written rules**                       | **Always written rules**            |
 
 Everything a resident says or decides is marked **AI** or **Rule**. The status in the top bar says which of
 the two is at work. On `localhost` the rules also step in whenever Ollama is missing, slow or wrong.
+
+## Asking residents to do things
+
+Write to a resident in their chat, in English, Hindi or Hinglish: “go to the café”, “ghar jao”, “ask Meera if
+they will join my project”, “Kabir ko lunch ke liye bulao”, “Anaya ko propose karo”, “shaam ko garden jao”,
+“cancel”. The request is read by written rules, and by the language model where those cannot make it out; when
+it could mean two things, the resident asks. Both sides choose for themselves, feelings take time to grow, and
+a no is respected. What a resident says about the past comes only from what the city recorded. It is carried
+out in the city: they walk there, the two speak, and the answer is reported back. A new kind of request
+is one entry in [actions.ts](src/dashboard/sim/actions.ts). Asking changes no job, salary or money; an accepted
+coffee or lunch is paid for at Corner Coffee like any other visit.
+
+Several steps can be given at once (“pehle coffee shop jao, phir Meera se milo, phir ghar jao”), a time can
+be set (“kal subah 10 baje”, “do ghante baad”), and a resident can telephone or message someone instead of
+walking over. A meeting agreed on the telephone stays scheduled until the two have actually met.
+
+## What residents remember about you
+
+Tell one your name, likes or work and they keep it, in this town’s save on this device only. The memory
+button in the chat shows it, and lets you correct or erase it. Nothing of it is sent to the hosted model.
+The local model writes poor Hindi, so with it, Hindi and Hinglish chat is answered by written lines.
+
+## Their own lives
+
+Each morning residents make plans from their routine, energy, savings and friendships: a pastime, a
+coffee with a friend, a date. They keep them, put them back once with a reason, or call them off.
+Friendships and romance can begin between them (adults only, never between a teacher or mentor and
+their student, and a no is respected). A request that was put off or left to be discussed is picked
+up again once. Feelings show in posture, gestures and face, and fade. Ask anyone "what are your
+plans?" or "aaj kya plan hai?" and the answer comes from the record.
+
+All of this follows from the city's seed and costs no model request. A city saved earlier keeps its
+past as it was and begins its own life from where it had got to.
 
 ## Features
 
@@ -51,6 +85,30 @@ npm run dev        # http://localhost:5173, the simulation is at /#/simulation
 
 No key and no account are needed, and nothing leaves the computer. It was developed on an Apple M1 with 16 GB, where
 a decision takes about 4 seconds.
+
+**Conversation.** Greetings, feelings, jokes, questions about a resident and the like are answered by written lines in
+English, Hindi or Hinglish. The local model is used for open talk in English: its Hindi is poor. Each reply is tagged
+**AI** (the model wrote it), **AI-assisted** (the model chose or understood, the words are written) or **Rule**.
+
+**A backup model (optional).** `ollama pull gemma3:4b` (about 3.4 GB). If the first model fails, sends something
+unreadable or takes too long, the same question is asked of this one, and the status line says so. Only one of the two
+is kept loaded, so a switch costs a few extra seconds. It follows requests less well and invents more than the first
+model, so it is a stand-in, not an equal. It is never a cloud model: if both fail, the written rules answer.
+
+### Voice calling (coming soon)
+
+Calls between you and a resident are switched off for now: the call buttons read **Coming Soon**, the microphone,
+speech recognition and spoken replies are not used, and a resident who would have rung you sends a message instead.
+Residents still ring each other. Set `voiceCalling` to `true` in
+[src/dashboard/features.ts](src/dashboard/features.ts) to turn it back on; the rest of this section applies then.
+
+On a call, **Unmute mic** and speak. A short pause sends what you said, the reply is read aloud, and it listens again.
+
+Speech is turned into text by [whisper.cpp](https://github.com/ggml-org/whisper.cpp) on your own computer, under
+`npm run dev` or `npm run preview`. Install it with `brew install whisper-cpp` and put a multilingual model at
+`~/.local/share/whisper.cpp/models/ggml-base.bin` (about 150 MB) or `ggml-small.bin` (about 470 MB, much better at
+Hindi). The small one is used when both are there. Without them, Chrome's on-device recogniser is used where it has a
+speech pack; otherwise you type. The sound is never written to disk or sent anywhere.
 
 ### Commands
 
@@ -102,7 +160,10 @@ Needs WebGL 2 for the 3D city. Without it the city is shown as a painting and th
 - A small language model can repeat itself or embellish. It can never change money, time or the city.
 - 26 timelines a city, which cannot be merged or deleted. An export cannot be read back in.
 - A save belongs to one browser at one address. Clearing the browser's data removes it.
-- There is no sound.
+- The city itself is silent, and voice calling is not switched on yet. When it is, replies are read with the voices
+  installed on the computer.
+- Voice typing will need whisper.cpp or Chrome's speech pack. With the small base model, Hindi and Hinglish are often
+  misheard.
 
 ## If something goes wrong
 
@@ -121,8 +182,8 @@ Needs WebGL 2 for the 3D city. Without it the city is shown as a painting and th
 ## Privacy
 
 No analytics, no cookies, no accounts. Cities and settings are kept in this browser (IndexedDB and local storage). With
-Ollama, messages stay on your computer. A published site sends nothing anywhere, unless its owner has set up
-the optional [hosted model](worker/README.md) (Built with Llama). Then chats, job offers and requests for plainer
+Ollama, messages stay on your computer. The microphone is not used while voice calling is off. A published site sends nothing anywhere, unless its owner has set up
+the optional [hosted model](worker/README.md) (Built with Llama). Then chats, requests you send residents with, job offers and requests for plainer
 wording go to Cloudflare, with the parts of the simulated city they need, and the page says so.
 
 ## More

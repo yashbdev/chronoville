@@ -4,6 +4,7 @@
  * never its tone or its effect.
  */
 import { numberOf as order, personById, type PersonId } from '../../data/people';
+import type { Verdict } from './actions';
 import { DAY, dayOf, minuteOfDay, noise } from './calendar';
 import type { Agent, CityState } from './engine';
 
@@ -38,7 +39,10 @@ export type Talk = {
   topic: Topic;
   tone: Tone;
   lines: { who: PersonId; text: string }[];
-  source: 'ai' | 'rules';
+  /** assisted: a model decided or read, and written words say it. */
+  source: 'ai' | 'assisted' | 'rules';
+  /** Set when this answers a visitor's request. */
+  task?: { id: string; verdict: Verdict };
 };
 
 /** Minutes two people stand talking. */
@@ -141,7 +145,7 @@ const PAIR_GAP = DAY;
 const CHANGES = [420, 540, 750, 900, 1110, 1320];
 
 export const free = (a: Agent, minute: number) =>
-  a.kind !== 'sleep' && !a.path && !a.detour && !(a.talk && minute < a.talk.until);
+  a.kind !== 'sleep' && !a.path && !a.detour && !a.task && !(a.talk && minute < a.talk.until);
 
 export const together = (a: Agent, b: Agent) => a.place === b.place && a.inside === b.inside;
 

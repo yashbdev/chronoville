@@ -29,8 +29,8 @@ export type Tx = {
 };
 
 /** The part of the economy a save has lived with since a certain minute. */
-export type Era = 'shop' | 'bank' | 'homes' | 'prices';
-export const ERAS: ReadonlyArray<Era> = ['shop', 'bank', 'homes', 'prices'];
+export type Era = 'shop' | 'bank' | 'homes' | 'prices' | 'life' | 'phone';
+export const ERAS: ReadonlyArray<Era> = ['shop', 'bank', 'homes', 'prices', 'life', 'phone'];
 export type Since = Partial<Record<Era, number>>;
 /** The timeline that numbers transactions from `at` onwards. */
 export type Line = { id: string; at: number };

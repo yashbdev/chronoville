@@ -1,4 +1,5 @@
 /** The living block as one object: built once, in steps, then drawn each frame from the simulation's state. */
+import { onThePhone } from './calling';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildBirds, buildSky } from '../../city3d/atmosphere';
@@ -29,6 +30,7 @@ import { buildClouds, buildIslets, buildLuminaries } from './heavens';
 import { dressMaterials, lightWindows, softPatch } from './textures';
 import { buildScenery } from './scenery';
 import { DEVELOPMENT_AT, SEAT_FACING, SITES, placeById, polar, type PlaceId } from './map';
+import { moodOf } from '../sim/bonds';
 import { CHAT, makeRoom, type Standing } from './manners';
 import { buildMetro } from './metro';
 import { rehearse } from './rehearse';
@@ -220,6 +222,8 @@ export type CityScene = {
   where: (id: PersonId, out: THREE.Vector3) => THREE.Vector3;
   /** Whether a resident can be seen, rather than being indoors. */
   outdoors: (id: PersonId) => boolean;
+  /** The way a resident is turned, as an angle about the vertical. */
+  facing: (id: PersonId) => number;
   update: (sim: Simulation, picked: Pick, t: number, delta: number, camera: THREE.Camera) => void;
   /** Draws everything once, out of sight, so that the first frames shown are ordinary ones. */
   rehearse: (camera: THREE.Camera) => Steps;
@@ -477,6 +481,7 @@ export function* createScene(
       return p ? out.set(p.x, 0, p.z) : out.setY(0);
     },
     outdoors: (id: PersonId) => !!personOf.get(id)?.group.visible,
+    facing: (id: PersonId) => personOf.get(id)?.turn ?? 0,
     update(sim, picked, t, delta, camera) {
       const { state } = sim;
       const eye = camera.position;
@@ -538,7 +543,8 @@ export function* createScene(
         // Not here yet: this is a time or a timeline before they moved in.
         if (!a) return null;
         const at = now.spot(a);
-        const talk = at.walking ? null : (a.talk ?? null);
+        // Someone on the telephone has nobody in front of them to turn to.
+        const talk = at.walking || a.phone ? null : (a.talk ?? null);
         let seat = at.walking || a.inside ? undefined : SEAT_FACING.get(a.at);
         let [x, z] = [at.x, at.z];
         let facing = at.heading;
@@ -649,6 +655,9 @@ export function* createScene(
         p.staying = !walking && !stepping;
         const line = talk ? lineOf(sim, talk) : null;
         const speaking = line?.who === p.id;
+        // Out for a call or a message, or because the visitor is writing to them.
+        const onCall = a.phone && a.talk ? lineOf(sim, a.talk) : null;
+        const calling = onThePhone(sim, a, t);
         const pose =
           walking || stepping || shuffle > 0.12
             ? 'walk'
@@ -656,14 +665,24 @@ export function* createScene(
               ? speaking
                 ? 'talk'
                 : 'listen'
-              : a.say && !settled
+              : a.say &&
+                  !settled &&
+                  !/sad|angry|disappointed|embarrassed/.test(moodOf(a, state.minute)?.emotion ?? '')
                 ? 'wave'
                 : 'idle';
         // Nobody sees every step of someone behind the camera.
         const seen = inView.intersectsSphere(reach.set(p.group.position, reach.radius));
         if (!jumped && !seen && ++p.rested < (near ? 2 : 6)) return;
         p.rested = 0;
-        const manner: Manner = { gait, close: seen && p.away < FACES, held: !sim.playing };
+        const manner: Manner = {
+          gait,
+          close: seen && p.away < FACES,
+          // Whoever is being talked to stays alive while the town stands still.
+          held: !sim.playing && sim.chatting?.who !== a.id,
+          mood: moodOf(a, state.minute),
+          // Too far off to make out, it is not worth the work.
+          phone: near ? (calling?.use ?? null) : null,
+        };
         // Eyes lead: towards the friend in a talk, and into a turn on the way.
         const friend = talk && personOf.get(talk.with);
         const toward = friend
@@ -683,6 +702,17 @@ export function* createScene(
             manner.line = speaking ? line.text : null;
           }
         } else if (a.say) manner.spirits = 0.8;
+        if (calling) {
+          manner.listening = calling.listening;
+          if (calling.line) {
+            manner.line = calling.line;
+            manner.seconds = Math.min(8, calling.line.length / 14);
+          }
+        }
+        if (onCall?.who === p.id) {
+          manner.line = onCall.text;
+          manner.seconds = onCall.minutes / sim.speed;
+        }
         p.figure.update(t, pose, p.stride, settled, manner);
       });
       if (frames % 20 === 1) {

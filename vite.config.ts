@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ollamaProxy } from './server/ollamaProxy.ts';
 import { packModels } from './server/packModels.ts';
+import { speechProxy } from './server/speechProxy.ts';
 import { site } from './server/site.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,6 +17,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     ollamaProxy(),
+    speechProxy(),
     packModels(),
     site(loadEnv(mode, __dirname, 'VITE_').VITE_SITE_URL),
   ],

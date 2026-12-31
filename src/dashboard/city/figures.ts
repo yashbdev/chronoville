@@ -11,6 +11,9 @@ import { RESIDENTS, numberOf, personById, type PersonId } from '../../data/peopl
 import { createCharacter } from '../../render3d/characters';
 import { picture } from './assets';
 import { createFace, type Expression } from './face';
+import { createPhone, type PhoneUse } from './phone';
+import { carriageOf } from './mood';
+import type { Feeling } from '../sim/bonds';
 import { loadModel } from './model';
 
 const MODELS = import.meta.glob<string>('../../assets/models/*.glb', {
@@ -59,6 +62,10 @@ export type Manner = Expression & {
   listening?: boolean;
   /** Near enough for their face to be made out. */
   close?: boolean;
+  /** Their telephone is out, and how they have it. */
+  phone?: PhoneUse | null;
+  /** What they are feeling, which shows in how they hold themselves. */
+  mood?: { emotion: Feeling; strength: number } | null;
 };
 export type Figure = {
   group: THREE.Group;
@@ -143,6 +150,10 @@ function createPoise(body: THREE.Object3D) {
     new THREE.Quaternion(),
   ];
   const [up, side] = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)];
+  const spine = body.getObjectByName('Bip01_Spine1');
+  const back = spine && { bone: spine, base: spine.quaternion.clone() };
+  let lean = 0;
+  let bent = false;
   let [yaw, pitch] = [0, 0];
   let moved = false;
   return {
@@ -150,8 +161,20 @@ function createPoise(body: THREE.Object3D) {
     release() {
       if (moved) for (const p of parts) p.bone.quaternion.copy(p.base);
       moved = false;
+      if (bent) back!.bone.quaternion.copy(back!.base);
+      bent = false;
     },
-    look(toYaw: number, toPitch: number, dt: number) {
+    look(toYaw: number, toPitch: number, dt: number, toLean = 0) {
+      lean += (toLean - lean) * (dt ? 1 - Math.exp(-dt * 3) : 1);
+      if (back && Math.abs(lean) >= 0.002) {
+        bent = true;
+        back.base.copy(back.bone.quaternion);
+        frame.identity();
+        for (let o = back.bone.parent; o && o !== body; o = o.parent)
+          frame.premultiply(o.quaternion);
+        tilt.setFromAxisAngle(side, lean);
+        back.bone.quaternion.premultiply(frame).premultiply(tilt).premultiply(frame.invert());
+      }
       yaw += (toYaw - yaw) * (dt ? 1 - Math.exp(-dt * 6) : 1);
       pitch += (toPitch - pitch) * (dt ? 1 - Math.exp(-dt * 16) : 1);
       if (Math.abs(yaw) + Math.abs(pitch) < 0.002) return;
@@ -238,6 +261,7 @@ export function createFigure(id: PersonId, file: FigureFile | null): Figure {
   const cycle = STRIDE[kind] * UNIT[kind] * wide * FIGURE_SCALE * PACE;
   const face = bones[0] && createFace(body, bones[0], numberOf(id) * 3.7);
   const poise = createPoise(body);
+  const phone = createPhone(group, body, held);
   const seed = numberOf(id) * 1.9;
   let last: number | null = null;
   let shown: Pose | null = null;
@@ -246,6 +270,8 @@ export function createFigure(id: PersonId, file: FigureFile | null): Figure {
   let since = 0;
   let lines = 0;
   let nod = 0;
+  let screen: Manner['phone'] = null;
+  let taken = 0;
   return {
     group,
     layers: layersOf(id, body),
@@ -262,6 +288,7 @@ export function createFigure(id: PersonId, file: FigureFile | null): Figure {
       const easeLow = settle ? 1 : 1 - Math.exp(-dt * 8);
       shown = pose;
       const { line = null, listening = false, held = false, gait = 1 } = manner;
+      const bearing = carriageOf(manner.mood, t, seed);
       if (line !== said) {
         [said, since] = [line, 0];
         // Every line has its gesture, however short it is: the hands are still at rest here.
@@ -277,7 +304,12 @@ export function createFigure(id: PersonId, file: FigureFile | null): Figure {
           ? 1
           : held
             ? 0.25
-            : 0.15 + 0.85 * pulse(since, 0.15, 0.45, Math.max(1.4, (manner.seconds ?? 3) * 0.72));
+            : Math.min(
+                1,
+                (0.15 +
+                  0.85 * pulse(since, 0.15, 0.45, Math.max(1.4, (manner.seconds ?? 3) * 0.72))) *
+                  bearing.hands
+              );
       // Whoever listens moves their weight from one leg to the other now and then.
       const sway = listening && !seated ? 0.5 + 0.5 * Math.sin(t * 0.8 + seed) : 1;
       const goalOf = (name: Pose, upper: boolean) => {
@@ -311,11 +343,26 @@ export function createFigure(id: PersonId, file: FigureFile | null): Figure {
         a.action.time =
           a.name === 'walk'
             ? ((((stride / cycle) % 1) + 1) % 1) * a.long
-            : (a.action.time + step) % a.long;
+            : // The legs keep their own time, whatever the mood.
+              (a.action.time + step * (a.upper ? bearing.tempo : 1)) % a.long;
       }
       poise.release();
+      phone.release();
       mixer.update(0);
-      if (manner.close && face) face.update(dt, manner);
+      const using = manner.phone ?? null;
+      // A reply has come: what they read shows on their face for a moment.
+      if (using === 'read' && screen === 'type') taken = 1.6;
+      else taken = Math.max(0, taken - dt);
+      screen = using;
+      if (manner.close && face) {
+        const spirits = manner.mood ? bearing.spirits : manner.spirits;
+        face.update(dt, {
+          ...manner,
+          spirits: taken ? Math.max(0.8, spirits ?? 0) : spirits,
+          anger: bearing.anger,
+          reading: using === 'type' || using === 'read' || using === 'ring',
+        });
+      }
       // A listener nods along, twice in a row every few seconds; a speaker's head keeps their beat.
       const along = (t + seed) % 3.4;
       const goal = held
@@ -326,7 +373,15 @@ export function createFigure(id: PersonId, file: FigureFile | null): Figure {
             ? 0.05 * (face?.voice() ?? 0)
             : 0;
       nod += (goal - nod) * (1 - Math.exp(-dt * 14));
-      poise.look(manner.yaw ?? 0, (manner.pitch ?? 0) + nod, dt);
+      poise.look(
+        (manner.yaw ?? 0) + bearing.yaw,
+        // Eyes go down to the screen.
+        (manner.pitch ?? 0) + bearing.pitch + nod + (using && using !== 'ear' ? 0.3 : 0),
+        dt,
+        bearing.lean
+      );
+      // Last of all, so that the hand is fitted to where the body has ended up.
+      phone.apply(using, t, dt, manner.close);
     },
   };
 }

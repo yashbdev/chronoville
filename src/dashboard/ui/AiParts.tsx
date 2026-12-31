@@ -1,19 +1,33 @@
 /** Everything the dashboard shows about the local model. */
-import { Cpu, MessageCircle, Send, X } from 'lucide-react';
+import { cardText } from '../ai/taskText';
+import { Brain, Cpu, LocateFixed, MessageCircle, Phone, PhoneOff, Send, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import VoiceControls from './VoiceControls';
+import SoonCall from './SoonCall';
+import { features } from '../features';
 import { personById, type PersonId } from '../../data/people';
 import { currentEmotion, MAX_INPUT } from '../ai/prompts';
 import type { AiService } from '../ai/service';
 import { clock, dayOf } from '../sim/calendar';
 import { agentOf } from '../sim/engine';
+import { isActive, isLater, isUnfinished } from '../sim/tasks';
+import { dial } from './dial';
+import { MemoryPanel } from './MemoryPanel';
 import type { Simulation } from '../sim/simulation';
 import Face from './Face';
 import Dialog from '../../components/common/Dialog';
 import { useAi, useSim } from './useSim';
 
-export const SourceTag = ({ source }: { source: 'ai' | 'rules' }) => (
-  <em className="cs-source" data-source={source}>
-    {source === 'ai' ? 'AI' : 'Rule'}
+const SOURCES = {
+  ai: ['AI', 'The words were written by the language model'],
+  assisted: ['AI-assisted', 'The model decided or understood; the words are written ones'],
+  rules: ['Rule', 'Written rules and lines, with no language model'],
+  record: ['Memory', 'Taken from what the town has recorded, with no language model'],
+} as const;
+
+export const SourceTag = ({ source }: { source: keyof typeof SOURCES }) => (
+  <em className="cs-source" data-source={source} title={SOURCES[source][1]}>
+    {SOURCES[source][0]}
   </em>
 );
 
@@ -37,7 +51,7 @@ export function AiStatus({ ai }: { ai: AiService }) {
     ready: hosted
       ? 'A hosted model answers what you ask for. Daily choices follow the rules.'
       : ai.stats.lastMs
-        ? `Ollama is connected. Last answer took ${(ai.stats.lastMs / 1000).toFixed(1)} s.`
+        ? `Ollama is connected. Last answer took ${(ai.stats.lastMs / 1000).toFixed(1)} s${ai.stats.backup ? ', from the backup model' : ''}.`
         : 'Ollama is connected on this computer.',
     'no-model': 'Ollama is running but the model is not installed. Rules decide meanwhile.',
     offline: hosted
@@ -68,6 +82,7 @@ export function Mind({
   onChat: (id: PersonId) => void;
 }) {
   useAi(ai);
+  const [unanswered, setUnanswered] = useState('');
   const a = agentOf(sim.state, id);
   const [latest, ...earlier] = a.decisions ?? [];
   return (
@@ -107,6 +122,23 @@ export function Mind({
       <button type="button" className="cs-btn cs-chat-open" onClick={() => onChat(id)}>
         <MessageCircle aria-hidden="true" /> Chat with Agent
       </button>
+      {features.voiceCalling ? (
+        <button
+          type="button"
+          className="cs-btn cs-chat-open"
+          disabled={!sim.atPresent}
+          onClick={() => setUnanswered(dial(sim, id))}
+        >
+          <Phone aria-hidden="true" /> Call
+        </button>
+      ) : (
+        <SoonCall name={personById(id).name} wide />
+      )}
+      {unanswered && (
+        <p className="cs-quiet" role="status">
+          {unanswered}
+        </p>
+      )}
     </div>
   );
 }
@@ -116,50 +148,177 @@ export function ChatDialog({
   ai,
   id,
   onClose,
+  onFollow,
+  call,
+  onCall,
 }: {
   sim: Simulation;
   ai: AiService;
   id: PersonId;
   onClose: () => void;
+  onFollow: (id: PersonId) => void;
+  /** Set while this is a telephone call rather than messages. */
+  call?: { status: string; mood: string; end: () => void };
+  /** Rings them instead of writing. */
+  onCall?: () => void;
 }) {
   useSim(sim);
   useAi(ai);
   const [text, setText] = useState('');
+  const [remembering, setRemembering] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const r = personById(id);
   const chats = sim.chatsWith(id);
   const waiting = ai.replying.has(id);
   const present = sim.atPresent;
+  const tasks = (sim.state.tasks ?? []).filter((t) => t.who === id);
+  const lines = [
+    ...chats.map((chat) => ({ minute: chat.minute, chat, task: null, card: null })),
+    ...tasks.map((task) => ({
+      minute: task.started,
+      chat: null,
+      task,
+      card: cardText(sim.state, task, isActive(task) && isLater(sim.state, task)),
+    })),
+    // A request's card follows the words that made it.
+  ].sort((a, b) => a.minute - b.minute);
+  const last = tasks.at(-1);
+  // In the town they take out their telephone, type while answering and read otherwise.
+  // On a call it is at their ear, which the call itself sees to.
+  const written = !call;
+  // The town is told whom the panel is with, so that the camera can frame them.
+  useEffect(() => {
+    sim.showChat(id, written && waiting);
+    return () => sim.showChat(null);
+  }, [sim, id, waiting, written]);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => field.current?.focus({ preventScroll: true }), [id]);
   // Braces matter: newer browsers return a promise here, which is not a cleanup.
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
-  }, [chats.length, waiting]);
+  }, [chats.length, waiting, last?.status, last?.note]);
   return (
-    <Dialog label={`Chat with ${r.name}`} className="cs-modal" onClose={onClose}>
+    <Dialog
+      label={call ? `Call with ${r.name}` : `Chat with ${r.name}`}
+      className="cs-dock"
+      docked
+      onClose={onClose}
+      // Nothing behind it to click: it is ended on purpose.
+      onBackdrop={() => {}}
+    >
       <div className="glass cs-sheet cs-chat">
         <header>
           <Face id={id} />
           <h2>{r.name}</h2>
           <AiStatus ai={ai} />
-          <button type="button" className="cs-icon" onClick={onClose} aria-label="Close chat">
-            <X aria-hidden="true" />
+          <button
+            type="button"
+            className="cs-icon"
+            aria-pressed={remembering}
+            aria-label={`What ${r.name} remembers about you`}
+            title="Memory"
+            onClick={() => setRemembering((v) => !v)}
+          >
+            <Brain aria-hidden="true" />
           </button>
+          {!call && onCall && !features.voiceCalling && <SoonCall name={r.name} />}
+          {!call && onCall && features.voiceCalling && (
+            <button
+              type="button"
+              className="cs-icon"
+              disabled={!present}
+              onClick={onCall}
+              aria-label={`Call ${r.name}`}
+              title="Call"
+            >
+              <Phone aria-hidden="true" />
+            </button>
+          )}
+          {!call && (
+            <button type="button" className="cs-icon" onClick={onClose} aria-label="Close chat">
+              <X aria-hidden="true" />
+            </button>
+          )}
         </header>
-        <div className="cs-scroll cs-talk" aria-live="polite">
+        {call && (
+          <p className="cs-oncall" role="status">
+            <Phone aria-hidden="true" /> <b>{call.status}</b> <span>{call.mood}</span>
+          </p>
+        )}
+        {remembering && <MemoryPanel sim={sim} id={id} />}
+        <div className="cs-scroll cs-talk" aria-live="polite" hidden={remembering}>
           {!chats.length && (
             <p className="cs-quiet">
-              Say hello. Talking never changes the town.{' '}
+              Say hello. Small talk never changes the town. Ask {r.name} to do something, in
+              English, Hindi or Hinglish, and they will walk there: “go to the café”, “ghar jao”, or
+              “ask” someone a question.{' '}
               {ai.mode === 'rules'
                 ? 'Answers here are put together from this resident’s own records by written rules, not by a language model.'
                 : ai.mode === 'public' &&
-                  'What you write is sent to a language model hosted on Cloudflare, with the last few lines of this chat and this resident’s record, so leave out anything private. Built with Llama.'}
+                  'What you write is sent to a language model hosted on Cloudflare, with the last few lines of this chat and this resident’s record (or, if you send them to someone, your words and that person’s record), so leave out anything private. Built with Llama.'}
             </p>
           )}
-          {chats.map((c, i) => (
-            <p key={i} data-from={c.from}>
-              {c.from === 'them' && c.source && <SourceTag source={c.source} />} {c.text}
-            </p>
-          ))}
+          {lines.map(({ chat: c, task: t, card }, i) =>
+            c ? (
+              <p key={i} data-from={c.from}>
+                {c.from === 'them' && c.source && <SourceTag source={c.source} />} {c.text}
+              </p>
+            ) : (
+              <div
+                key={t.id}
+                className="cs-task"
+                data-status={t.status}
+                lang={t.lang === 'hi' ? 'hi' : undefined}
+              >
+                <p>
+                  <b>{card.label}</b> <em>{card.status}</em>
+                </p>
+                {t.ask && (
+                  <p>
+                    {r.name}: “{t.ask}”
+                  </p>
+                )}
+                {t.reply ? (
+                  <p>
+                    <SourceTag source={t.source!} /> {card.report}
+                  </p>
+                ) : (
+                  // A refusal already said in the chat is not written out again here.
+                  !chats.some((c) => c.from === 'them' && c.text.includes(card.note)) && (
+                    <p>{card.note}</p>
+                  )
+                )}
+                {t.outing && <p>{card.note}</p>}
+                {isUnfinished(t) && (
+                  <p>
+                    <button type="button" className="cs-btn" onClick={() => onFollow(id)}>
+                      <LocateFixed aria-hidden="true" /> Follow Task
+                    </button>
+                    {!t.meeting && t.status !== 'talking' && (
+                      <button
+                        type="button"
+                        className="cs-btn"
+                        disabled={!present}
+                        onClick={() =>
+                          sim.order(t.status === 'paused' ? { resume: t.id } : { pause: t.id })
+                        }
+                      >
+                        {t.status === 'paused' ? 'Resume' : 'Pause'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="cs-btn"
+                      disabled={!present}
+                      onClick={() => sim.order({ cancel: t.id })}
+                    >
+                      <X aria-hidden="true" /> Cancel Task
+                    </button>
+                  </p>
+                )}
+              </div>
+            )
+          )}
           {waiting && <p data-from="them">…</p>}
           <div ref={end} />
         </div>
@@ -170,15 +329,17 @@ export function ChatDialog({
             if (!text.trim() || waiting || !present) return;
             void ai.talk(id, text);
             setText('');
+            // The Send button greys out with the field empty, so the keyboard stays with the field.
+            field.current?.focus({ preventScroll: true });
           }}
         >
           <input
-            autoFocus
+            ref={field}
             value={text}
             maxLength={MAX_INPUT}
             onChange={(e) => setText(e.target.value)}
-            aria-label={`Message to ${r.name}`}
-            placeholder={`Message ${r.name}…`}
+            aria-label={call ? `Say to ${r.name}` : `Message to ${r.name}`}
+            placeholder={call ? `Say something to ${r.name}…` : `Message ${r.name}…`}
           />
           <button
             type="submit"
@@ -189,6 +350,14 @@ export function ChatDialog({
             <Send aria-hidden="true" />
           </button>
         </form>
+        {call && present && features.voiceCalling && (
+          <VoiceControls sim={sim} id={id} busy={waiting} onHeard={(t) => void ai.talk(id, t)} />
+        )}
+        {call && (
+          <button type="button" className="cs-call cs-call--no" onClick={call.end}>
+            <PhoneOff aria-hidden="true" /> End Call
+          </button>
+        )}
       </div>
     </Dialog>
   );
