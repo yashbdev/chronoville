@@ -83,6 +83,8 @@ Everything a resident says or decides is marked so you can tell a model from a r
 
 **Limits of the live site**
 
+- **Hosted AI is for visitors 18 or older.** The site asks once. Until you say yes, or if you say no, written rules
+  answer and nothing is sent to the hosted model.
 - Hosted answers are limited to **80 a day for all visitors together**, 10 for each visitor and 4 a minute. It runs
   on a free plan. When the allowance is used up, written rules and prepared lines answer instead.
 - The model can repeat itself, embellish or misunderstand, especially in Hindi and Hinglish.
@@ -163,12 +165,13 @@ The 3D city needs WebGL 2. Without it the city is shown as a painting and the si
 
 - No accounts and no cookies.
 - Cities, settings and what residents remember about you stay in your browser (IndexedDB and local storage).
-- On the live site, when you chat, send a resident to someone, offer a job or ask for plainer wording, what that
+- On the live site, once you have said you are 18 or older, when you chat, send a resident to someone, offer a job or ask for plainer wording, what that
   needs, **including what you typed**, is sent to a language model hosted on Cloudflare. Leave out anything private.
   The saved memory about you is not sent.
 - The live site counts visits and page speed with
   [Cloudflare Web Analytics](DEPLOYMENT.md#visit-statistics). What you type and your saved cities are not part of it.
 - With Ollama on your own computer, messages stay there.
+- Full pages: [Privacy Policy](https://yashbdev.github.io/chronoville/privacy.html), [Terms](https://yashbdev.github.io/chronoville/terms.html), [Contact](https://yashbdev.github.io/chronoville/contact.html).
 
 ## Credits
 

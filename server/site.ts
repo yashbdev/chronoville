@@ -9,6 +9,8 @@ import path from 'node:path';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const NAME = 'CHRONOVILLE';
+/** The plain pages in public/, listed in the sitemap beside the app. */
+const PAGES = ['privacy.html', 'terms.html', 'contact.html'];
 const DESCRIPTION =
   'Free AI life simulator for your browser. Follow ten residents of a floating 3D city, chat with them, rewind time and compare futures. No sign-up.';
 
@@ -135,7 +137,7 @@ export function site(address?: string): Plugin {
       if (url)
         add(
           'sitemap.xml',
-          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url}</loc></url>\n</urlset>\n`
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...PAGES].map((page) => `  <url><loc>${url}${page}</loc></url>\n`).join('')}</urlset>\n`
         );
     },
     closeBundle() {

@@ -3,6 +3,7 @@ import { siteConfig } from '../../config/site';
 import { scrollToId } from '../../sim/ui';
 import Wordmark from '../Hero/Wordmark';
 import ChronovilleLogo from '../Logo/ChronovilleLogo';
+import Support from '../common/Support';
 
 const LINKS = [
   ['Explore', 'citizens'],
@@ -11,6 +12,13 @@ const LINKS = [
   ['Features', 'features'],
   ['About', 'about'],
   ['FAQ', 'faq'],
+] as const;
+
+/** Plain pages of their own, in public/. */
+const LEGAL = [
+  ['Privacy', 'privacy.html'],
+  ['Terms', 'terms.html'],
+  ['Contact', 'contact.html'],
 ] as const;
 
 export default function Footer() {
@@ -34,6 +42,17 @@ export default function Footer() {
         <a href={`${import.meta.env.BASE_URL}credits.txt`} rel="noreferrer" target="_blank">
           Credits
         </a>
+        {LEGAL.map(([label, page]) => (
+          <a
+            key={page}
+            href={`${import.meta.env.BASE_URL}${page}`}
+            rel="noreferrer"
+            target="_blank"
+          >
+            {label}
+          </a>
+        ))}
+        <Support />
       </nav>
       <div className="footer__base">
         <p>Designed &amp; Developed by {siteConfig.builtBy}</p>

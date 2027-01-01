@@ -4291,3 +4291,44 @@ dialog.cs-ringing {
   font-weight: 600;
   pointer-events: none;
 }
+
+/* ------------------------- Age question and privacy ----------------------- */
+.cs-age {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 20px;
+  background: var(--well);
+  font-size: 13.5px;
+}
+.cs-age p {
+  margin: 0;
+}
+.cs-age > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* The phone's sheet stands taller while the question is there, so the conversation keeps its room. */
+@media (max-width: 800px) and (min-height: 561px) {
+  dialog.cs-dock:has(.cs-age) {
+    height: min(68dvh, 520px);
+  }
+}
+.cs-privacy {
+  justify-self: center;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cs-privacy:hover {
+  color: var(--cyan-ink);
+}

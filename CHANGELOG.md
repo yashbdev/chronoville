@@ -6,6 +6,10 @@ The most important changes for people who use CHRONOVILLE.
 
 ### Added
 
+- Privacy Policy, Terms and Conditions and Contact pages, linked from the footer, with a Privacy link in the chat and
+  in Settings.
+- The hosted AI now asks whether you are 18 or older. Until you say yes, or if you say no, written rules answer and
+  nothing is sent to it. The answer stays in your browser and can be changed in Settings.
 - An optional 2-minute guided tour, offered on a first visit and replayable from **Settings**, **Take the tour**.
 
 ### Changed

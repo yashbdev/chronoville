@@ -86,7 +86,9 @@ function Explanation({
             {busy
               ? `Writing… ${done} of ${said.length} checked`
               : !ai.online
-                ? `${NAMED} is offline: this is the factual version`
+                ? ai.barred
+                  ? 'Public AI is off (see Settings): this is the factual version'
+                  : `${NAMED} is offline: this is the factual version`
                 : words
                   ? `Say it again with ${MODEL_NAME}`
                   : `Say it more plainly with ${MODEL_NAME}`}

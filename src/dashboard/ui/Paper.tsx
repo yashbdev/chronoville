@@ -163,7 +163,9 @@ export function PaperPanel({
             {busy
               ? 'Writing…'
               : !ai.online
-                ? `${NAMED} is offline`
+                ? ai.barred
+                  ? 'Public AI is off: see Settings'
+                  : `${NAMED} is offline`
                 : words
                   ? `Word it again with ${MODEL_NAME}`
                   : `Word it with ${MODEL_NAME}`}

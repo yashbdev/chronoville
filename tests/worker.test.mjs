@@ -227,6 +227,7 @@ test('the page and the Worker together: rules take over when the Worker cannot a
   const origin = settings.vars.ALLOWED_ORIGIN;
   const { Simulation, createWorld } = await app.load('dashboard/sim/simulation.ts');
   const { AiService } = await app.load('dashboard/ai/service.ts');
+  (await app.load('dashboard/ai/age.ts')).setAge('adult');
   const broken = async () => {
     throw new Error("JSON Mode couldn't be met");
   };

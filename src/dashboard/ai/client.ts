@@ -2,14 +2,21 @@
  * Asks the model: the proxy on this computer, or the project's own Worker if the site was built with
  * one. Without either, nothing is ever requested.
  */
+import { readAge } from './age';
 import { ENDPOINT, MODE } from './mode';
 
 export type Message = { role: 'system' | 'user' | 'assistant'; content: string };
 /** spent: the hosted model has given all its free answers for today. */
 export type Status = 'checking' | 'ready' | 'no-model' | 'offline' | 'spent';
 
+/**
+ * The last door before the hosted model: nothing at all goes to it from someone who has not said they
+ * are 18 or older. The model on this computer is the visitor's own, and is not behind it.
+ */
+const shut = () => MODE === 'public' && readAge() !== 'adult';
+
 export async function fetchStatus(): Promise<Status> {
-  if (!ENDPOINT) return 'offline';
+  if (!ENDPOINT || shut()) return 'offline';
   try {
     const res = await fetch(`${ENDPOINT}/status`, { signal: AbortSignal.timeout(5000) });
     const data = (await res.json()) as {
@@ -29,7 +36,7 @@ export async function fetchStatus(): Promise<Status> {
 export class BusyError extends Error {}
 
 export async function complete(messages: Message[], format: object, cancel?: AbortSignal) {
-  if (!ENDPOINT) throw new Error('there is no model here');
+  if (!ENDPOINT || shut()) throw new Error('there is no model here');
   const res = await fetch(`${ENDPOINT}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

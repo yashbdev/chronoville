@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050b29" />
+    <title>Privacy Policy — CHRONOVILLE</title>
+    <meta
+      name="description"
+      content="What CHRONOVILLE keeps in your browser, what is sent elsewhere, and your choices."
+    />
+    <link rel="canonical" href="https://yashbdev.github.io/chronoville/privacy.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="legal.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the text</a>
+    <header>
+      <a class="brand" href="./"
+        ><img src="favicon.svg" alt="" width="34" height="34" /> CHRONOVILLE</a
+      >
+      <a class="back" href="./">Back to the city</a>
+    </header>
+    <main id="main">
+      <article>
+        <h1>Privacy Policy</h1>
+        <p><strong>Last updated:</strong> 1 January 2027</p>
+        <p>
+          CHRONOVILLE is a free simulation of a fictional city that runs in your web browser at
+          https://yashbdev.github.io/chronoville/. It is run from India by an individual developer,
+          Yash ("we", "us"). This page explains what stays on your device, what is sent elsewhere,
+          and what you can do about it.
+        </p>
+        <p>
+          Privacy contact:
+          <strong
+            ><a href="mailto:chronoville.contact@gmail.com"
+              >chronoville.contact@gmail.com</a
+            ></strong
+          >
+        </p>
+        <h2>The short version</h2>
+        <ul>
+          <li>There is no account or sign-in.</li>
+          <li>We do not set cookies.</li>
+          <li>Your saved cities stay in your browser.</li>
+          <li>
+            The AI features are for people <strong>18 or older</strong>. Until you say you are, the
+            site does not contact the AI service at all, and residents answer by written rules.
+          </li>
+          <li>
+            With the AI features on, what you type is sent to a service on Cloudflare so that it can
+            answer. <strong>Do not type anything private.</strong>
+          </li>
+          <li>We count visits with Cloudflare Web Analytics.</li>
+        </ul>
+        <h2>1. What stays in your browser</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col">Where</th>
+              <th scope="col">How to remove it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="What">
+                Saved cities, including chats, what residents remember about you, and names you give
+                things
+              </td>
+              <td data-label="Where">IndexedDB</td>
+              <td data-label="How to remove it"><strong>Settings</strong>, delete a save</td>
+            </tr>
+            <tr>
+              <td data-label="What">What a resident remembers about you</td>
+              <td data-label="Where">Inside the save</td>
+              <td data-label="How to remove it">
+                The memory button in the chat: forget one item or everything
+              </td>
+            </tr>
+            <tr>
+              <td data-label="What">Your settings</td>
+              <td data-label="Where">Local storage</td>
+              <td data-label="How to remove it">Clear this site's data in your browser</td>
+            </tr>
+            <tr>
+              <td data-label="What">Your answer to "Are you 18 or older?"</td>
+              <td data-label="Where">Local storage</td>
+              <td data-label="How to remove it">
+                Change it in <strong>Settings</strong>, or clear this site's data
+              </td>
+            </tr>
+            <tr>
+              <td data-label="What">Whether you have seen the guided tour</td>
+              <td data-label="Where">Local storage</td>
+              <td data-label="How to remove it">Clear this site's data in your browser</td>
+            </tr>
+            <tr>
+              <td data-label="What">Whether the opening animation has played</td>
+              <td data-label="Where">Session storage</td>
+              <td data-label="How to remove it">Closing the tab</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>We cannot see, recover or delete any of this: it is on your device.</p>
+        <ul>
+          <li>
+            Forgetting a memory removes it, and the chat messages that contain it, from the city in
+            your browser. It does not change files you exported earlier or text that was already
+            sent.
+          </li>
+          <li>A chat keeps up to its latest 200 messages in each timeline.</li>
+          <li>
+            <strong>Exported files can contain your chat messages.</strong> Check a file before you
+            share it.
+          </li>
+          <li>
+            Private browsing, or clearing your browser's data, can remove your saves for good.
+          </li>
+        </ul>
+        <h2>2. AI features</h2>
+        <p>
+          Residents' daily lives follow written rules. A language model, Meta's
+          <strong>Llama 3.3</strong> running on <strong>Cloudflare Workers AI</strong>, is used only
+          for things you ask for. Built with Llama.
+        </p>
+        <h3>Age confirmation</h3>
+        <p>
+          Before the model is used, we ask one question: are you 18 or older? We keep only your
+          answer, in your browser. We do not ask for a birth date or identity documents, and we do
+          not check the answer. Until you answer "Yes", or if you answer "No", the simulation and
+          rule-based chat work as usual and nothing is sent to the AI service, not even a check that
+          it is available. You can change your answer in <strong>Settings</strong>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When you</th>
+              <th scope="col">What is sent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="When you">Chat with a resident</td>
+              <td data-label="What is sent">
+                Your message, the last few lines of that chat, and that resident's record from the
+                simulated city
+              </td>
+            </tr>
+            <tr>
+              <td data-label="When you">Send a resident to ask or tell another something</td>
+              <td data-label="What is sent">Your words and the other resident's record</td>
+            </tr>
+            <tr>
+              <td data-label="When you">Write a request that is unclear</td>
+              <td data-label="What is sent">
+                Your message, with the names of residents and places
+              </td>
+            </tr>
+            <tr>
+              <td data-label="When you">Put a job offer to a resident</td>
+              <td data-label="What is sent">Facts about that resident and the job</td>
+            </tr>
+            <tr>
+              <td data-label="When you">
+                Ask for plainer wording in the newspaper or a comparison
+              </td>
+              <td data-label="What is sent">The text and facts concerned</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          If you switch the AI on after chatting without it, the last few lines of that chat,
+          including ones written before, can be sent with your next message.
+        </p>
+        <p>
+          These can include names you gave to your city or buildings. The saved list of things
+          residents remember about you is not added to what is sent.
+          <strong
+            >Anything you type in a message can be sent, including your name or other personal
+            details.</strong
+          >
+        </p>
+        <p>
+          Cloudflare states that it does not use content processed by Workers AI to train AI models,
+          and does not retain inputs or outputs after they are no longer needed to process the
+          request. It may keep technical records such as times, sizes and status codes (<a
+            href="https://developers.cloudflare.com/workers-ai/platform/data-usage/"
+            rel="noreferrer"
+            >Cloudflare's statement</a
+          >). Our service between your browser and the model does not log or store your messages.
+        </p>
+        <p>
+          <strong>To stop sending:</strong> open <strong>Settings</strong> and answer "No" to the
+          age question, or set residents to answer you with <strong>Rules only</strong>. The site
+          then stops contacting the AI service. While the AI is on, opening the simulation checks
+          whether the service is available; that check carries no message.
+        </p>
+        <h2>3. IP addresses and usage limits</h2>
+        <p>
+          The AI service has daily and per-minute limits. When your browser contacts it, which
+          happens only with the AI on, it receives your IP address and turns it into a scrambled
+          fingerprint, using a random value that changes every day (UTC). It stores the fingerprint,
+          how many answers it received that day, the total for all visitors and that day's random
+          value. It does not store your IP address or your messages. A fingerprint is not the same
+          as anonymity: it still relates to your address for that day.
+        </p>
+        <p>
+          The stored counts are replaced when the service is first used on a later day. Cloudflare's
+          storage can restore earlier states for up to 30 days (<a
+            href="https://developers.cloudflare.com/durable-objects/api/sql-storage/"
+            rel="noreferrer"
+            >Cloudflare documentation</a
+          >).
+        </p>
+        <h2>4. Visit statistics</h2>
+        <p>
+          We use <strong>Cloudflare Web Analytics</strong> to see how many people visit and how fast
+          the page loads. It records page views, visits, loading and responsiveness timings,
+          country, referring page, device type, browser and operating system. The part of the
+          address after "?" or "#" is not sent, and neither are your messages, saves or memories.
+          Details about a slow part of the page, such as its HTML class name, may be included.
+        </p>
+        <p>
+          Cloudflare states that Web Analytics does not use cookies or local storage and does not
+          fingerprint visitors (<a href="https://www.cloudflare.com/web-analytics/" rel="noreferrer"
+            >Cloudflare</a
+          >). It keeps full data for 7 days and then samples it, and we can view the previous six
+          months (<a href="https://developers.cloudflare.com/web-analytics/faq/" rel="noreferrer"
+            >FAQ</a
+          >). A content blocker can stop it; the site works the same. The Privacy, Terms and Contact
+          pages are not counted.
+        </p>
+        <h2>5. Hosting and other services</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Role</th>
+              <th scope="col">Their policy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Service">GitHub Pages</td>
+              <td data-label="Role">
+                Serves the website. GitHub logs visitors' IP addresses for security
+              </td>
+              <td data-label="Their policy">
+                <a
+                  href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+                  rel="noreferrer"
+                  >GitHub</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td data-label="Service">Cloudflare</td>
+              <td data-label="Role">AI service, usage limits, visit statistics</td>
+              <td data-label="Their policy">
+                <a href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          These companies may process data in other countries, including the United States. Links
+          that leave the site, such as the link to GitHub, are covered by the other site's own
+          policy.
+        </p>
+        <h2>6. Cookies</h2>
+        <p>
+          We do not set cookies. We use the browser storage described above to run the simulation.
+          If this changes, we will update this page before the change and ask for consent where the
+          law requires it.
+        </p>
+        <h2>7. Microphone and voice</h2>
+        <p>
+          Voice Calling is <strong>Coming Soon</strong> and switched off. The site does not use your
+          microphone or speech recognition. We will update this page before that changes.
+        </p>
+        <h2>8. Why we process data</h2>
+        <p>
+          To run what you ask for, to keep the free service within its limits and protect it from
+          misuse, and to understand how the site performs. We do not sell personal data.
+        </p>
+        <h2>9. Children</h2>
+        <p>
+          The simulation is fictional and includes friendships and romance between adult characters.
+          <strong>If you are under 18, ask a parent or guardian before using it.</strong> You can
+          use the simulation and rule-based chat, but not the AI features: please answer "No" to the
+          age question. The question relies on your honesty and cannot verify anyone's age. A parent
+          or guardian can write to us with any concern. Visit statistics and the hosting logs
+          described above apply to every visitor, including children. Do not type personal details
+          into any chat.
+        </p>
+        <h2>10. Your choices and requests</h2>
+        <p>
+          You can delete saves and memories yourself, switch the AI off, or block analytics. You may
+          write to
+          <a href="mailto:chronoville.contact@gmail.com">chronoville.contact@gmail.com</a> to ask
+          about your data, ask for correction or deletion, withdraw consent, or complain. Because
+          there are no accounts, we usually cannot tell which technical records are yours. Depending
+          on where you live, you may also have the right to complain to a data protection authority.
+        </p>
+        <h2>11. Changes</h2>
+        <p>We will post changes here with a new date.</p>
+      </article>
+    </main>
+    <footer>
+      <nav aria-label="Information pages">
+        <a href="privacy.html" aria-current="page">Privacy Policy</a
+        ><a href="terms.html">Terms and Conditions</a><a href="contact.html">Contact Us</a>
+      </nav>
+      <p>A fictional world. Built with Llama.</p>
+    </footer>
+  </body>
+</html>

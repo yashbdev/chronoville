@@ -37,6 +37,8 @@ async function live(env, hostname, answer) {
   const app = await open(env);
   const { Simulation, createWorld } = await app.load('dashboard/sim/simulation.ts');
   const { AiService } = await app.load('dashboard/ai/service.ts');
+  // The hosted model is asked only for someone who has said they are 18 or older: see age.test.mjs.
+  (await app.load('dashboard/ai/age.ts')).setAge('adult');
   const sim = new Simulation(createWorld('Test'));
   sim.seek(1440);
   const ai = new AiService(sim);

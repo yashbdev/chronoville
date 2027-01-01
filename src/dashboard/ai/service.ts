@@ -67,6 +67,7 @@ import { isActive, taskById, taskOf } from '../sim/tasks';
 import { ruleAnswer, taskRequest, validateAnswer } from './task';
 import { plansOf, planText } from '../sim/life';
 import { offerRequest, ruleOffer, validateOffer } from './offer';
+import { onAge, readAge } from './age';
 import { BusyError, complete, fetchStatus, type Message, type Status } from './client';
 import { MODE, type AiMode } from './mode';
 import { decisionRequest, MAX_INPUT } from './prompts';
@@ -133,14 +134,38 @@ export class AiService {
   private listeners = new Set<() => void>();
   private timer: ReturnType<typeof setInterval> | undefined;
   private unwatch: (() => void) | undefined;
+  private unask: (() => void) | undefined;
   private checkedAt = 0;
   private sim: Simulation;
 
   constructor(sim: Simulation, mode: AiMode = MODE) {
     this.sim = sim;
     this.mode = mode;
-    this.status = mode === 'rules' ? 'offline' : 'checking';
+    this.status = mode === 'rules' || this.barred ? 'offline' : 'checking';
     this.place = this.here();
+  }
+
+  /**
+   * The hosted model is for adults who want it: until the visitor has said they are 18 or older, and
+   * while they have it switched off, it is not so much as asked whether it is there.
+   */
+  get barred() {
+    return this.mode === 'public' && (!this.enabled || readAge() !== 'adult');
+  }
+  /** Brings the state into line after the visitor changed their mind about the hosted model. */
+  private reconsider() {
+    if (this.mode !== 'public') return;
+    if (this.barred) {
+      // Whatever is on its way is given up, and answered by the rules instead.
+      this.ambient?.abort();
+      this.scope.abort();
+      this.scope = new AbortController();
+      this.status = 'offline';
+    } else if (this.status === 'offline') {
+      this.status = 'checking';
+      if (this.timer !== undefined) void this.check();
+    }
+    this.changed();
   }
 
   private here() {
@@ -180,13 +205,16 @@ export class AiService {
     });
     // A story loaded with someone already waiting for an answer.
     this.answerTasks();
+    this.unask = onAge(() => this.reconsider());
     this.timer = setInterval(() => {
       if (Date.now() - this.checkedAt > RETRY[this.mode] && !this.thinking) void this.check();
     }, 5000);
   }
   stop() {
     clearInterval(this.timer);
+    this.timer = undefined;
     this.unwatch?.();
+    this.unask?.();
   }
 
   /**
@@ -204,23 +232,25 @@ export class AiService {
     if (this.enabled === on) return;
     this.enabled = on;
     this.changed();
+    this.reconsider();
   }
 
   async check() {
-    if (this.mode === 'rules') return;
+    if (this.mode === 'rules' || this.barred) return;
     this.checkedAt = Date.now();
     const status = await fetchStatus();
-    if (status === this.status) return;
+    // Said no while the answer was on its way.
+    if (this.barred || status === this.status) return;
     this.status = status;
     this.changed();
   }
 
   get online() {
-    return this.enabled && this.status === 'ready';
+    return this.enabled && !this.barred && this.status === 'ready';
   }
   /** Whether it is worth asking for something the visitor wants, even before the first check. */
   private get askable() {
-    return this.enabled && (this.status === 'ready' || this.status === 'checking');
+    return this.enabled && !this.barred && (this.status === 'ready' || this.status === 'checking');
   }
   /**
    * Whether residents ask for themselves. The hosted model has few free answers a day, so there it is

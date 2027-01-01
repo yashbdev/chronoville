@@ -11,4 +11,6 @@ export const siteConfig = {
   /** The repository's https address, for the footer. Without one there is no link. */
   githubUrl: import.meta.env.VITE_REPO_URL ?? '',
   builtBy: 'Yash',
+  /** Empty until a payment link has been approved: see components/common/Support.tsx. */
+  supportUrl: '',
 };

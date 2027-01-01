@@ -5,13 +5,13 @@ const HOW = {
   local:
     'A language model running on your own computer, through Ollama, suggests what residents do and say, and the city’s rules decide what is possible. Without it, everything still works by the rules alone.',
   public:
-    'Their daily choices follow the city’s written rules. When you write to a resident, a hosted language model answers for them, and the rules decide what is possible. When its free answers are used up, everything still works by the rules alone.',
+    'Their daily choices follow the city’s written rules. If you say you are 18 or older, a hosted language model answers for them when you write to a resident, and the rules decide what is possible. Otherwise, and when its free answers are used up, everything works by the rules alone.',
   rules:
     'In this public version they follow the city’s written rules, which weigh their needs, money, friendships and memories. When the project runs on your own computer, a language model can suggest what residents do and say instead, and the rules decide what is possible.',
 }[MODE];
 const DATA =
   MODE === 'public'
-    ? 'No. There is no sign-in, and your city is saved only in this browser. Something is sent to a language model hosted on Cloudflare only when you ask for it. A chat sends your message, the last few lines of that conversation and that resident’s record. Sending a resident to ask or tell someone something sends those words and the other resident’s record. If it is unclear what a message asks for, the message is sent once with the names of residents and places, to work that out. A job offer, or plainer wording for the newspaper or an explanation, sends the facts from your simulated city that it needs, with any names you gave things. Cloudflare also sees your internet address, which is used to keep the daily limits.'
+    ? 'No. There is no sign-in, and your city is saved only in this browser. A language model hosted on Cloudflare is used only if you say you are 18 or older, and text is sent to it only when you ask for something. A chat sends your message, the last few lines of that conversation and that resident’s record. Sending a resident to ask or tell someone something sends those words and the other resident’s record. If it is unclear what a message asks for, the message is sent once with the names of residents and places, to work that out. A job offer, or plainer wording for the newspaper or an explanation, sends the facts from your simulated city that it needs, with any names you gave things. Cloudflare also sees your internet address, which is used to keep the daily limits.'
     : MODE === 'local'
       ? 'No. There is no sign-in and nothing is sent to a server.'
       : 'No. There is no sign-in, and your city is saved only in this browser.';

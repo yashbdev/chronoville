@@ -50,7 +50,7 @@ VITE_AI_MODE=rules npm run dev    # the top bar says "Rule-based"
 1. Run `npm run check`, then commit and push to `main`.
 2. On GitHub: **Actions**, **Publish**, **Run workflow**. It runs every check first and publishes only if all pass.
 3. Open <https://yashbdev.github.io/chronoville/>, and also `#/simulation` directly. The top bar of the simulation
-   should read **Public AI**. **AI resting** means the day's free answers are used up; **AI offline** means the
+   should read **Rules only** until you answer that you are 18 or older (in a chat or in Settings), then **Public AI**. **AI resting** means the day's free answers are used up; **AI offline** means the
    hosted model cannot be reached.
 
 The Worker is published separately and does not change with the site. A plain `npx wrangler deploy` switches the

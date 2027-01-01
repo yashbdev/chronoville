@@ -1,4 +1,6 @@
 /** Everything the dashboard shows about the local model. */
+import { useAge } from '../ai/useAge';
+import { AgeAsk, PrivacyLink } from './Age';
 import { cardText } from '../ai/taskText';
 import { Brain, Cpu, LocateFixed, MessageCircle, Phone, PhoneOff, Send, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -33,11 +35,14 @@ export const SourceTag = ({ source }: { source: keyof typeof SOURCES }) => (
 
 export function AiStatus({ ai }: { ai: AiService }) {
   useAi(ai);
-  const state = ai.mode === 'rules' ? 'rules' : !ai.enabled ? 'off' : ai.status;
+  useAge();
+  const state =
+    ai.mode === 'rules' ? 'rules' : !ai.enabled ? 'off' : ai.barred ? 'adults' : ai.status;
   const hosted = ai.mode === 'public';
   const label = {
     rules: 'Rule-based',
     off: 'Rules only',
+    adults: 'Rules only',
     checking: 'Checking AI',
     ready: ai.thinking ? 'AI thinking' : hosted ? 'Public AI' : 'Local AI',
     'no-model': 'Model missing',
@@ -47,6 +52,7 @@ export function AiStatus({ ai }: { ai: AiService }) {
   const detail = {
     rules: 'Everyone here follows the city’s written rules. No language model is used.',
     off: 'AI is switched off in Settings. Rules decide.',
+    adults: 'Public AI is for visitors 18 or older. Say so in a chat or in Settings to use it.',
     checking: hosted ? 'Asking whether the model is free.' : 'Looking for Ollama on this computer.',
     ready: hosted
       ? 'A hosted model answers what you ask for. Daily choices follow the rules.'
@@ -174,6 +180,7 @@ export function ChatDialog({
 }) {
   useSim(sim);
   useAi(ai);
+  useAge();
   const [text, setText] = useState('');
   const [remembering, setRemembering] = useState(false);
   const end = useRef<HTMLDivElement>(null);
@@ -273,7 +280,7 @@ export function ChatDialog({
               Say hello. Small talk never changes the town. Ask {r.name} to do something, in
               English, Hindi or Hinglish, and they will walk there: “go to the café”, “ghar jao”, or
               “ask” someone a question.{' '}
-              {ai.mode === 'rules'
+              {ai.mode === 'rules' || ai.barred
                 ? 'Answers here are put together from this resident’s own records by written rules, not by a language model.'
                 : ai.mode === 'public' &&
                   'What you write is sent to a language model hosted on Cloudflare, with the last few lines of this chat and this resident’s record (or, if you send them to someone, your words and that person’s record), so leave out anything private. Built with Llama.'}
@@ -344,6 +351,7 @@ export function ChatDialog({
           <div ref={end} />
         </div>
         {!present && <p className="cs-quiet">Return to the latest moment to talk.</p>}
+        {ai.mode === 'public' && ai.enabled && !remembering && <AgeAsk />}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -374,6 +382,7 @@ export function ChatDialog({
         {call && present && features.voiceCalling && (
           <VoiceControls sim={sim} id={id} busy={waiting} onHeard={(t) => void ai.talk(id, t)} />
         )}
+        <PrivacyLink />
         {call && (
           <button type="button" className="cs-call cs-call--no" onClick={call.end}>
             <PhoneOff aria-hidden="true" /> End Call

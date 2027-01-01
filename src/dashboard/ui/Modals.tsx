@@ -20,7 +20,10 @@ import { prepareDemo, takeDemo } from '../demo';
 import { clock, dayOf, seedFrom } from '../sim/calendar';
 import { createWorld, type World } from '../sim/simulation';
 import { deleteWorld, listSaves, openSave, worldFromDemo, type SaveInfo } from '../sim/storage';
+import { setAge, type Age } from '../ai/age';
 import { MODE, NAMED } from '../ai/mode';
+import { useAge } from '../ai/useAge';
+import { PrivacyLink } from './Age';
 import type { Settings } from '../settings';
 import { note } from '../../utils/report';
 
@@ -35,7 +38,7 @@ const Title = ({ children }: { children: ReactNode }) => (
 const WHO_DECIDES = {
   local: 'Residents use local AI when available, otherwise rules. Everything stays on this device.',
   public:
-    'Daily life follows written rules. When you chat, send a resident to someone, put a job offer to a resident or ask for plainer wording, what that needs, including what you typed, goes to a language model hosted on Cloudflare. Your saved cities stay on this device.',
+    'Daily life follows written rules. Public AI is for visitors 18 or older and is off until you say you are. With it on, when you chat, send a resident to someone, put a job offer to a resident or ask for plainer wording, what that needs, including what you typed, goes to a language model hosted on Cloudflare. Your saved cities stay on this device.',
   rules:
     'This public version runs on written rules, without a language model. Everything stays on this device.',
 }[MODE];
@@ -287,6 +290,7 @@ export function SettingsDialog({
   /** The save whose delete button has been pressed once. */
   const [doomed, setDoomed] = useState<string | null>(null);
   const [trouble, setTrouble] = useState('');
+  const age = useAge();
   const load = async (id: string) => {
     setTrouble('');
     const got = await openSave(id).catch(() => null);
@@ -352,6 +356,8 @@ export function SettingsDialog({
                 Residents decide by written rules here. A language model joins in when the project
                 runs on your own computer.
               </p>
+            ) : MODE === 'public' && age !== 'adult' ? (
+              <p className="cs-quiet">Residents answer by written rules.</p>
             ) : (
               <Choice
                 label={MODE === 'local' ? 'Residents decide with' : 'Residents answer you with'}
@@ -362,6 +368,20 @@ export function SettingsDialog({
                 ]}
                 onChange={(ai) => set({ ai })}
               />
+            )}
+            {MODE === 'public' && (
+              <>
+                <Choice
+                  label="18 or older? (for public AI)"
+                  value={(age ?? '') as Age}
+                  options={[
+                    ['adult', 'Yes'],
+                    ['under', 'No'],
+                  ]}
+                  onChange={setAge}
+                />
+                <p className="cs-quiet">Your answer stays in this browser and is not checked.</p>
+              </>
             )}
             <Choice
               label="Autosave"
@@ -453,6 +473,7 @@ export function SettingsDialog({
                 <House aria-hidden="true" /> Homepage
               </button>
             </div>
+            <PrivacyLink />
           </>
         )}
       </div>
