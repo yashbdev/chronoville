@@ -1,25 +1,32 @@
 # Publishing CHRONOVILLE
 
-**State on 28 December 2026: prepared, not published.** There is no repository, no account was created and no
-service was switched on. Everything below is for the project's owner to decide and do.
+**State on 1 January 2027: published** at <https://yashbdev.github.io/chronoville/> from the public repository
+[yashbdev/chronoville](https://github.com/yashbdev/chronoville).
+
+- **Site:** GitHub Pages, built and published by the **Publish** workflow, which is started by hand. A push alone
+  changes nothing. The latest publish is commit `8c82aee`.
+- **Hosted model:** on. The repository variable `VITE_AI_ENDPOINT` points the site at the Worker in
+  [worker/](worker/README.md), on Cloudflare's free plan.
+- **Visit statistics:** Cloudflare Web Analytics (see below).
+- **Voice calling:** switched off, shown as **Coming Soon**.
 
 Cost: ₹0. GitHub Pages is free for public repositories, and no payment card is part of these steps. Its
 [limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) are 1 GB for a site and
-about 100 GB of traffic a month. The build is about 23 MB. A visitor who enters the city loads about 11 MB, so that is
-roughly 9,000 such visits a month.
+about 100 GB of traffic a month. The build is about 29 MB. About 8 MB has arrived by the time
+the city is drawn (measured on 1 January 2027), and more is fetched as it is used. Allowing 11 MB a visit, the limit is
+roughly 9,000 visits a month.
 
-## Before the launch
+## Still open
 
-These need a person, not code. None has been checked by a lawyer, and nothing here is a legal clearance.
+The site is published, but these were not settled first. They need a person, not code. None has been checked by a
+lawyer, and nothing here is a legal clearance.
 
-| To settle                                                                                               | Why                                                             | Kind           |
-| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------- |
-| **Rights to the painted hero and the wordmark**                                                         | Made with ChatGPT and Figma Make; third-party rights unverified | Launch blocker |
-| The picture for link previews (`public/social-preview.jpg`) shows the painting and wordmark             | The same questions                                              | Launch blocker |
-| Is the name CHRONOVILLE free? Search the web, app stores, and trade mark registers (in India: IP India) | The name was never searched                                     | Before launch  |
-| The address: `yashbdev.github.io/chronoville/`, or a domain (which costs money)                         | Links and previews contain it                                   | Before launch  |
-| A licence for your own code, or none                                                                    | Without one, others may look but not reuse                      | Before launch  |
-| Read what will be public, including your name                                                           | A public repository shows its whole history                     | Before launch  |
+| To settle                                                                                               | Why                                                             | State      |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------- |
+| **Rights to the painted hero and the wordmark**                                                         | Made with ChatGPT and Figma Make; third-party rights unverified | Unverified |
+| The picture for link previews (`public/social-preview.jpg`) shows the painting and wordmark             | The same questions                                              | Unverified |
+| Is the name CHRONOVILLE free? Search the web, app stores, and trade mark registers (in India: IP India) | The name was never searched                                     | Open       |
+| A licence for your own code, or none                                                                    | Without one, others may look but not reuse                      | Open       |
 
 Licences of everything else are listed in [CREDITS.md](CREDITS.md). GSAP is free to use under its
 [own licence](https://gsap.com/standard-license), which is not an open-source one.
@@ -38,22 +45,16 @@ On `localhost` the page uses Ollama if it runs. To see exactly what visitors wil
 VITE_AI_MODE=rules npm run dev    # the top bar says "Rule-based"
 ```
 
-## Publish
+## Publish a new version
 
-1. The repository is `https://github.com/yashbdev/chronoville` (public). The local folder is already a
-   Git repository on `main` with that remote; nothing is committed yet.
-2. In this folder:
-   ```bash
-   git config user.name "Yash"
-   git config user.email "237198489+yashbdev@users.noreply.github.com"   # keeps your own address private
-   git add .
-   git status                     # read the list: see "What must not be in it" below
-   git commit -m "CHRONOVILLE 1.0.0"
-   git push -u origin main
-   ```
-3. In the repository: **Settings**, **Pages**, **Source**: _GitHub Actions_.
-4. **Actions**, **Publish**, **Run workflow**. It runs every check first and publishes only if all pass.
-5. Open `https://yashbdev.github.io/chronoville/`, and also `<address>#/simulation` directly. The top bar should say **Rule-based**.
+1. Run `npm run check`, then commit and push to `main`.
+2. On GitHub: **Actions**, **Publish**, **Run workflow**. It runs every check first and publishes only if all pass.
+3. Open <https://yashbdev.github.io/chronoville/>, and also `#/simulation` directly. The top bar of the simulation
+   should read **Public AI**. **AI resting** means the day's free answers are used up; **AI offline** means the
+   hosted model cannot be reached.
+
+The Worker is published separately and does not change with the site. A plain `npx wrangler deploy` switches the
+hosted model off: see [worker/README.md](worker/README.md).
 
 The workflow passes the address to the build, which fills in the canonical link, the sitemap and the link preview. It
 runs only when started by hand; the file says how to change that.

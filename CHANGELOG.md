@@ -2,6 +2,22 @@
 
 The most important changes for people who use CHRONOVILLE.
 
+## 1 January 2027
+
+### Added
+
+- An optional 2-minute guided tour, offered on a first visit and replayable from **Settings**, **Take the tour**.
+
+### Changed
+
+- The page title, description, link preview and structured data describe the site better to search engines.
+
+### Fixed
+
+- Asking a resident to meet someone at a later time could drop the time or place and send them off at once. The
+  meeting is now asked for by message, booked if the other agrees and walked to when it is due. With no place named,
+  it is Corner Coffee. Residents may still decline.
+
 ## 1.1.1 (31 December 2026)
 
 ### Changed
@@ -24,7 +40,18 @@ The most important changes for people who use CHRONOVILLE.
 - Voice calls between you and a resident show **Coming Soon**. A resident who would ring you writes instead.
 - Cities saved earlier keep their past as it was.
 
-## 1.0.0 (prepared 29 December 2026, not published)
+## 29 and 30 December 2026
+
+### Added
+
+- The hosted model (Llama, on Cloudflare's free plan) was switched on for the published site, with daily limits.
+  Written rules answer when it cannot. This replaces the two lines under 1.0.0 that say otherwise.
+
+### Fixed
+
+- The tab could freeze when speech bubbles stacked above the top of the view.
+
+## 1.0.0 (29 December 2026)
 
 ### Added
 
