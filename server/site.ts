@@ -10,7 +10,7 @@ import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const NAME = 'CHRONOVILLE';
 const DESCRIPTION =
-  'Follow ten residents of a fictional floating city, change their world, rewind time and compare the futures. Free, in your browser, no account.';
+  'Free AI life simulator for your browser. Follow ten residents of a floating 3D city, chat with them, rewind time and compare futures. No sign-up.';
 
 /** The site's address with one slash at the end, or null if it is not a usable one. */
 export function siteUrl(value = '') {
@@ -28,18 +28,31 @@ const meta = (attrs: Record<string, string>): HtmlTagDescriptor => ({ tag: 'meta
 const last = (tags: HtmlTagDescriptor[]) => tags.map((t) => ({ ...t, injectTo: 'head' as const }));
 
 function head(site: string | null): HtmlTagDescriptor[] {
-  const about = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+  const app = {
+    // Both: a game to play, and an application that runs in the browser.
+    '@type': ['VideoGame', 'WebApplication'],
     name: NAME,
     alternateName: 'CHRONOVILLE — AI Life Simulator',
     description: DESCRIPTION,
+    inLanguage: 'en',
     applicationCategory: 'GameApplication',
+    genre: ['Life simulation', 'City simulation'],
+    gamePlatform: 'Web browser',
+    playMode: 'https://schema.org/SinglePlayer',
     operatingSystem: 'Any, in a browser with WebGL 2',
+    browserRequirements: 'Requires JavaScript and WebGL 2',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
     author: { '@type': 'Person', name: 'Yash' },
     ...(site && { url: site, image: `${site}social-preview.jpg` }),
+  };
+  // No ratings or reviews: there are none to report.
+  const about = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...(site ? [{ '@type': 'WebSite', name: NAME, url: site, inLanguage: 'en' }] : []),
+      app,
+    ],
   };
   const tags: HtmlTagDescriptor[] = [
     meta({ name: 'description', content: DESCRIPTION }),
@@ -52,9 +65,14 @@ function head(site: string | null): HtmlTagDescriptor[] {
       { tag: 'link', attrs: { rel: 'canonical', href: site } },
       meta({ property: 'og:url', content: site }),
       meta({ property: 'og:image', content: `${site}social-preview.jpg` }),
+      meta({ property: 'og:image:type', content: 'image/jpeg' }),
       meta({ property: 'og:image:width', content: '1200' }),
       meta({ property: 'og:image:height', content: '630' }),
-      meta({ name: 'twitter:image', content: `${site}social-preview.jpg` })
+      meta({ name: 'twitter:image', content: `${site}social-preview.jpg` }),
+      meta({
+        name: 'twitter:image:alt',
+        content: 'CHRONOVILLE, a floating 3D city above pink clouds',
+      })
     );
   return tags;
 }

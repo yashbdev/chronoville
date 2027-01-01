@@ -25,7 +25,7 @@ export default function About() {
       </p>
       <div className="about__copy" data-reveal>
         <p>
-          Chronoville is an interactive AI life simulation project exploring how individual
+          Chronoville is a free browser game and AI life simulation exploring how individual
           decisions, relationships and changing environments can shape the future of a fictional
           city.
         </p>

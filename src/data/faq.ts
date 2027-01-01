@@ -24,7 +24,7 @@ const PRIVACY = MODE === 'local' ? DATA : DATA + COUNTED;
 export const FAQ: ReadonlyArray<readonly [string, string]> = [
   [
     'What is Chronoville?',
-    'An interactive life simulation of a fictional floating city. This page introduces ten of its residents with sample data; Enter World opens the living city, where they work, talk, remember and make plans.',
+    'A free AI life simulator: a virtual 3D city that floats in the sky and runs in your browser. This page introduces ten of its residents with sample data; Enter World opens the living city, where they work, talk, remember and make plans.',
   ],
   [
     'How do AI residents make decisions?',

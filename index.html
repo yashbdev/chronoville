@@ -10,10 +10,10 @@
     <!-- The description, the canonical address and the picture for link previews are added by server/site.ts. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CHRONOVILLE" />
-    <meta property="og:title" content="CHRONOVILLE — AI Life Simulator" />
-    <meta property="og:image:alt" content="The floating city of Chronoville above pink clouds" />
+    <meta property="og:title" content="CHRONOVILLE — Free AI Life Simulator & City Simulation" />
+    <meta property="og:image:alt" content="CHRONOVILLE, a floating 3D city above pink clouds" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CHRONOVILLE — AI Life Simulator" />
+    <meta name="twitter:title" content="CHRONOVILLE — Free AI Life Simulator & City Simulation" />
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="%BASE_URL%favicon.png" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
@@ -32,7 +32,7 @@
       type="image/avif"
       fetchpriority="high"
     />
-    <title>CHRONOVILLE — AI Life Simulator</title>
+    <title>CHRONOVILLE — Free AI Life Simulator & City Simulation</title>
   </head>
   <body>
     <!-- React replaces what is in #root. Until then, say what is happening instead of showing a
@@ -56,6 +56,14 @@
           /* Invisible on a normal, quick load. */
           animation: boot-in 0.3s 0.8s both;
         }
+        #boot h1,
+        #boot p {
+          max-width: 34em;
+          margin: 0;
+        }
+        #boot h1 {
+          font-size: 1.25em;
+        }
         #boot button {
           font: inherit;
           padding: 8px 20px;
@@ -76,7 +84,14 @@
       </style>
       <div id="boot" role="status">
         <p>Loading Chronoville…</p>
-        <noscript><p>Chronoville is a program and needs JavaScript to run.</p></noscript>
+        <noscript>
+          <h1>CHRONOVILLE — AI Life Simulator</h1>
+          <p>
+            A free browser simulation of a floating 3D city. Follow ten residents, change their
+            world, rewind time and compare the futures.
+          </p>
+          <p>Chronoville is a program and needs JavaScript to run.</p>
+        </noscript>
       </div>
     </div>
     <script>
