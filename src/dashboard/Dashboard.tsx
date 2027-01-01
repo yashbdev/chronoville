@@ -60,10 +60,14 @@ import { AiService } from './ai/service';
 import { ConversationDialog, NetworkDialog, Talking, type Opened } from './ui/Social';
 import type { PersonId } from '../data/people';
 import { usePeople, useSim } from './ui/useSim';
+import { answerTour, tourAnswered, type TourEnd } from './tour/memory';
+import { STEPS } from './tour/steps';
 import './dashboard.css';
 
 // Fetched by itself, so that the welcome choices never wait for the 3D city.
 const CityView = lazy(loadCity);
+// Only a visitor who is offered the tour, or asks for it, has any use for it.
+const Tour = lazy(() => import('./tour/Tour'));
 
 /** World Controls and the newspaper open from Stats. */
 type PanelId = 'agents' | 'build' | 'stats' | 'time' | 'controls' | 'paper' | 'phone';
@@ -159,6 +163,11 @@ export default function Dashboard() {
   const [notice, setNotice] = useState('');
   const [open, setOpen] = useState({ profile: true, feed: false });
   const small = useMedia('(max-width: 800px), (max-height: 560px)');
+  /** The step of the tour on show, if it is running. */
+  const [touring, setTouring] = useState<number | null>(null);
+  const [toured, setToured] = useState(tourAnswered);
+  const [draft, setDraft] = useState<string>();
+  const drafted = useCallback(() => setDraft(undefined), []);
   const city = useRef<CityApi>(null);
   const labels = useRef<HTMLDivElement>(null);
   const lens = !small && (settings.quality === 'auto' || settings.quality === 'high');
@@ -304,6 +313,7 @@ export default function Dashboard() {
     setOpen({ profile: !small, feed: false });
     setPanel(null);
     setConfiguring(false);
+    setTouring(null);
     setStarted(true);
     sim.setPlaying(true);
     setNotice(say ?? `${describe(world)}. Tap a resident or building to look closer.`);
@@ -395,6 +405,36 @@ export default function Dashboard() {
     else if (e.key === '+' || e.key === '=') city.current?.zoom(0.8);
     else if (e.key === '-') city.current?.zoom(1.25);
   };
+
+  /** Each step starts from an open view, so that what it speaks of can be seen. */
+  const goStep = (next: number) => {
+    setTouring(next);
+    setPanel(null);
+    setTalking(null);
+    setNetwork(false);
+    setView(null);
+    setDraft(undefined);
+    if (!STEPS[next].chat) setChatting(null);
+  };
+  const endTour = (how: TourEnd) => {
+    answerTour(how);
+    setToured(true);
+    setTouring(null);
+    setDraft(undefined);
+  };
+  /** Who the tour's examples are said to: whoever is being talked to or looked at. */
+  const listener =
+    chatting ?? (picked?.kind === 'resident' ? picked.id : ('aarav' satisfies PersonId));
+  const offering =
+    !toured &&
+    ready &&
+    !chatting &&
+    !talking &&
+    !network &&
+    !view &&
+    !offer &&
+    !configuring &&
+    !(small && panel);
 
   const close = () => setPanel(null);
   const closeOverlays = useCallback(() => {
@@ -646,6 +686,8 @@ export default function Dashboard() {
               ai={ai}
               id={chatting}
               onClose={() => setChatting(null)}
+              draft={draft}
+              onDrafted={drafted}
               onCall={() => {
                 setChatting(null);
                 setNotice(dial(sim, chatting));
@@ -710,6 +752,7 @@ export default function Dashboard() {
               onNew={() => {
                 void (sim.dirty ? save(true) : Promise.resolve()).then(() => {
                   setConfiguring(false);
+                  setTouring(null);
                   sim.setPlaying(false);
                   setStarted(false);
                 });
@@ -722,7 +765,28 @@ export default function Dashboard() {
               }}
               onHome={() => void goHome()}
               onClose={() => setConfiguring(false)}
+              onTour={() => {
+                setConfiguring(false);
+                goStep(0);
+              }}
             />
+          )}
+          {started && (touring !== null || offering) && (
+            <Suspense fallback={null}>
+              <Tour
+                sim={sim}
+                step={touring}
+                to={listener}
+                watching={following || picked?.kind === 'resident'}
+                still={settings.motion === 'reduced'}
+                onStep={goStep}
+                onEnd={endTour}
+                onExample={(text) => {
+                  setDraft(text);
+                  setChatting(listener);
+                }}
+              />
+            </Suspense>
           )}
         </Root>
       </BranchContext.Provider>

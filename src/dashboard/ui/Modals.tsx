@@ -1,5 +1,15 @@
 /** The welcome choices, settings and confirmation, as glass over the living city. */
-import { ArrowLeft, ArrowRight, House, Play, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import {
+  Compass,
+  ArrowLeft,
+  ArrowRight,
+  House,
+  Play,
+  Plus,
+  RotateCcw,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { features, VOICE_SOON } from '../features';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Dialog from '../../components/common/Dialog';
@@ -257,6 +267,7 @@ type SettingsProps = {
   onReset: () => void;
   onHome: () => void;
   onClose: () => void;
+  onTour: () => void;
 };
 
 export function SettingsDialog({
@@ -269,6 +280,7 @@ export function SettingsDialog({
   onReset,
   onHome,
   onClose,
+  onTour,
 }: SettingsProps) {
   const [saves, setSaves] = useState<SaveInfo[]>([]);
   const [asking, setAsking] = useState(false);
@@ -373,6 +385,12 @@ export function SettingsDialog({
             ) : (
               <p className="cs-quiet">{VOICE_SOON}</p>
             )}
+            <h3>Help</h3>
+            <div className="cs-row">
+              <button type="button" className="cs-btn" onClick={onTour}>
+                <Compass aria-hidden="true" /> Take the tour
+              </button>
+            </div>
             <h3>Saved simulations</h3>
             <ul className="cs-saves">
               {saves.map((s) => (

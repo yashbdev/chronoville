@@ -446,6 +446,8 @@ export function parseSequence(
 const EXACT =
   /\d|baje|बजे|\b(kal|tomor+ow|agle|next|ghant\w*|hours?|minutes?|office (ke )?(baad|bad)|after (work|office)|\w+day|somvaar|mangalvaar|budhvaar|guruvaar|shukravaar|shanivaar|ravivaar|itvaar)\b|कल|घंट|मिनट|वार/i;
 const exactDue = (text: string, now: number) => (EXACT.test(text) ? dueOf(text, now) : null);
+/** “Meet”, “milna”, “milo”: to be with them, where going to them would only be the way there. */
+const MEETING = /^(meet|mil|milo|milna|milne|milni|milte|miliye|mil[ae]ng[ei])$/;
 
 export function parseCommand(
   input: string,
@@ -604,6 +606,30 @@ export function parseCommand(
     // “… aur usse meri taraf se Good Morning”: only the message itself is passed on.
     if (action === 'tell')
       said = said.replace(/^.*?\b(meri (taraf|or|oar) se|from me)\b\s*/i, '') || said;
+    // Nothing is to be said or asked, so a time anywhere in the order is the time for it.
+    if (action === 'visit' && !conditional) {
+      const meet = MEETING.test(words[chosen.found.at].latin);
+      const due = meet ? dueOf(text, state.minute) : exactDue(text, state.minute);
+      // A meeting set ahead is theirs to agree to: asked in writing now, walked to when it is due.
+      if (due !== null && meet)
+        return task({
+          action: 'invite',
+          to: who.id,
+          words: '',
+          subject: about === 'lunch' ? 'lunch' : 'coffee',
+          due,
+          place: findPlace(state, words)?.id ?? 'cafe',
+          via: via ?? 'text',
+        });
+      return task({
+        action,
+        to: who.id,
+        words: '',
+        subject,
+        ...(due === null ? timing(true) : { due }),
+        ...(via && { via }),
+      });
+    }
     // A time before the verb is when to do it; one asked about in the message is when to meet.
     const early = exactDue(text.slice(0, words[first].start), state.minute);
     const about_ = said || text;
@@ -621,7 +647,7 @@ export function parseCommand(
         subject: about === 'lunch' ? 'lunch' : 'coffee',
         due: later,
         place: where,
-        ...(via && { via }),
+        via: via ?? 'text',
       });
     }
     return task({

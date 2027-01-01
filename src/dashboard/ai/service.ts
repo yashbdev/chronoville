@@ -5,6 +5,7 @@
 import { features } from '../features';
 import type { PersonId } from '../../data/people';
 import { feeling, followUp } from './followup';
+import { placeName } from '../sim/growth';
 import { allowedActions, canDecide, decidedOn } from '../sim/choices';
 import { clock, DAY, dayOf } from '../sim/calendar';
 import { agentOf, type Answer } from '../sim/engine';
@@ -776,8 +777,17 @@ export class AiService {
         passed ? `${hinglish} Message: “${passed}”.` : hinglish,
         passed ? `${hi} संदेश: “${passed}”।` : hi
       );
-    // The card under the message carries the details; the words only acknowledge.
-    if (via && task.status === 'walking')
+    // The card under the message carries the details; the words only acknowledge. A meeting set
+    // ahead is said back with its time and place, so that a misread one is noticed.
+    if (via && task.status === 'walking' && task.due !== undefined && task.place) {
+      const where = placeName(sim.state, task.place);
+      const at = (l: 'en' | 'hinglish' | 'hi') => spokenTime(sim.state.minute, task.due!, l);
+      reply(
+        `Sure, ${via === 'phone' ? 'calling' : 'messaging'} ${them} now to ask about ${where}, ${at('en')}.`,
+        `Theek hai, ${them} se ${at('hinglish')} ${where} par milne ka {poochta|poochti} hoon.`,
+        `ठीक है, ${them} से ${at('hi')} ${where} पर मिलने का {पूछता|पूछती} हूँ।`
+      );
+    } else if (via && task.status === 'walking')
       reply(
         via === 'phone' ? `Sure, calling ${them} now.` : `Sure, messaging ${them} now.`,
         via === 'phone'
@@ -850,7 +860,11 @@ export class AiService {
     const words = wordsOf(text);
     // “Go to Kabir and …” with much more said may be asking for more than a visit.
     const thin =
-      written?.kind === 'task' && written.action === 'visit' && words.length > 6 && this.askable;
+      written?.kind === 'task' &&
+      written.action === 'visit' &&
+      written.due === undefined &&
+      words.length > 6 &&
+      this.askable;
     if (written && !thin) return written;
     const named = findPeople(sim.state, words, id);
     if (!written) {

@@ -202,7 +202,7 @@ export function BuildPanel({
                     <Check aria-hidden="true" /> Open since {shortDate(opens)}
                   </p>
                   {id === 'company' && (
-                    <button type="button" className="cs-btn" onClick={onOffers}>
+                    <button type="button" className="cs-btn" data-tour="offers" onClick={onOffers}>
                       <BriefcaseBusiness aria-hidden="true" /> View job offers
                     </button>
                   )}

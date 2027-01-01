@@ -119,7 +119,12 @@ export function Mind({
           </ol>
         </>
       )}
-      <button type="button" className="cs-btn cs-chat-open" onClick={() => onChat(id)}>
+      <button
+        data-tour="chat"
+        type="button"
+        className="cs-btn cs-chat-open"
+        onClick={() => onChat(id)}
+      >
         <MessageCircle aria-hidden="true" /> Chat with Agent
       </button>
       {features.voiceCalling ? (
@@ -151,6 +156,8 @@ export function ChatDialog({
   onFollow,
   call,
   onCall,
+  draft,
+  onDrafted,
 }: {
   sim: Simulation;
   ai: AiService;
@@ -161,6 +168,9 @@ export function ChatDialog({
   call?: { status: string; mood: string; end: () => void };
   /** Rings them instead of writing. */
   onCall?: () => void;
+  /** Words put in the message box, to be looked over and sent or not. */
+  draft?: string;
+  onDrafted?: () => void;
 }) {
   useSim(sim);
   useAi(ai);
@@ -193,6 +203,17 @@ export function ChatDialog({
   }, [sim, id, waiting, written]);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => field.current?.focus({ preventScroll: true }), [id]);
+  const [taken, setTaken] = useState<string>();
+  if (draft !== taken) {
+    setTaken(draft);
+    if (draft !== undefined) setText(draft);
+  }
+  useEffect(() => {
+    if (draft === undefined) return;
+    // On a touch screen the keyboard would cover what is being read.
+    if (!matchMedia('(pointer: coarse)').matches) field.current?.focus({ preventScroll: true });
+    onDrafted?.();
+  }, [draft, onDrafted]);
   // Braces matter: newer browsers return a promise here, which is not a cleanup.
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
